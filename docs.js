@@ -72,7 +72,7 @@ function notificacao(ab, cfg) {
 const BASES = { penal: 'instrumento de crime (CPP, art. 6º, II; Lei 9.605/98, art. 25)', administrativa: 'Dec. RS 55.374/2020, art. 24',
   transito: 'CTB, art. 271' };
 function termoApreensao(ab, cfg) {
-  const a = ab.apreensao, f = a.fiel || {}, p = ab.condutor || {}, v = ab.veiculo || {};
+  const a = ab.apreensao || {}, f = a.fiel || {}, p = ab.condutor || {}, v = ab.veiculo || {};
   return `<div class="doc">
     ${cabecalho(cfg, 'TERMO DE APREENSÃO E FIEL DEPOSITÁRIO', nDoc(ab, 'T'))}
     <div class="doc-faixa">APREENSÃO</div>
@@ -164,7 +164,7 @@ function notificacaoTermica(ab, cfg) {
 }
 
 function termoTermico(ab, cfg) {
-  const a = ab.apreensao, f = a.fiel || {}, p = ab.condutor || {}, o = ab.proprietario || {};
+  const a = ab.apreensao || {}, f = a.fiel || {}, p = ab.condutor || {}, o = ab.proprietario || {};
   return termica([T.cab(), T.tit('TERMO DE APREENSÃO E FIEL DEPOSITÁRIO'), numT(ab, 'T'), dataHoraT(ab),
     T.sec('APREENSÃO'), T.campo('Documento', a.docNumero ? `${a.docTipo || 'BO/TC-COP'} nº ${a.docNumero}` : ''),
     T.campo('Responsável pelos fatos', nomeProprio(p.nome)), T.campo('CPF', fmtCpf(p.cpf)),

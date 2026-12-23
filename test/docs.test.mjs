@@ -150,3 +150,11 @@ test('termo sem valor informado não mostra a linha do valor', () => {
   assert.ok(!termoApreensao(ab, cfg).includes('Valor de avaliação'));
   assert.ok(!termoTermico(ab, cfg).includes('Valor de avaliação'));
 });
+
+test('termo imprime mesmo sem apreensão marcada ou sem base (campos em branco)', () => {
+  for (const ap of [null, {}, { base: '' }]) {
+    const a = { ...ab, apreensao: ap };
+    assert.match(termoApreensao(a, cfg), /TERMO DE APREENSÃO/);
+    assert.match(termoTermico(a, cfg), /TERMO DE APREENSÃO/);
+  }
+});

@@ -605,11 +605,11 @@ function telaAbordagem(rota) {
     if (t === 'fotos') return A.fotos.length ? ocupado(async () => imprimir(relatorioFotografico({ ...A,
       fotos: await Promise.all(A.fotos.map(async x => ({ ...x, img: await urlFoto(x.id) }))) }, db.cfg)), 'Montando o relatório')
       : aviso('Nenhuma foto nesta abordagem.', 'erro');
-    // D10: o termo exige base válida.
-    if (!A.apreensao) return aviso('Marque "Apreender".', 'erro');
-    const base = r.bases.find(x => x.base === A.apreensao.base);
-    if (!base) return aviso('Escolha a base da apreensão.', 'erro');
-    if (!base.ok) return aviso(`Base sem requisito: ${base.motivo}.`, 'erro');
+    // D10: falta de dado só avisa; o termo sempre imprime (o agente completa à mão).
+    const base = A.apreensao && r.bases.find(x => x.base === A.apreensao.base);
+    if (!A.apreensao) aviso('Termo em branco: "Apreender" não está marcado.', 'erro');
+    else if (!base) aviso('Termo sem a base da apreensão. Complete à mão.', 'erro');
+    else if (!base.ok) aviso(`Confira a base: ${base.motivo}.`, 'erro');
     imprimir((mm ? termoTermico : termoApreensao)(A, db.cfg), mm);
   });
   $('#b-apagar')?.addEventListener('click', async () => {
