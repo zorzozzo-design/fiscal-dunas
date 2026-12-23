@@ -301,3 +301,12 @@ test('D30: vegetação não informada pede para informar; "Nenhuma" escolhida ap
   assert.match(dica(''), /Informe a vegetação atingida no bloco 4/);
   assert.match(dica('Nenhuma'), /marcou Nenhuma/);
 });
+
+// Lei 15.587/2026 (DOU 16/12/2026): art. 29 passa a reclusão de 2 a 5 anos. Não retroage.
+test('D19: ninho ou toca a partir de 16/12/2026 vai para a DP (Lei 15.587/2026)', () => {
+  const antes = checar(ab({ dano: { tocaNinho: true } })), depois = checar({ ...ab({ dano: { tocaNinho: true } }), data: '2026-12-16T09:00' });
+  assert.equal(rito(antes).rito, 'TC');
+  assert.equal(rito(depois).rito, 'DP');
+  assert.match(crimesDe(depois)[0].nome, /Lei 15\.587\/2026/);
+  assert.ok(!/15\.587/.test(crimesDe(antes)[0].nome));
+});

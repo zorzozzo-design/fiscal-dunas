@@ -45,7 +45,7 @@ Base legal e regras no documento do projeto ("Fiscal Dunas: base legal e regras 
 | D09 | Rito: até 2 anos somados, TC; acima, DP |
 | D10 | Bases da apreensão: penal, administrativa (art. 24) ou trânsito |
 | D11 a D15 | Histórico, reincidência, fiel depositário, agravantes |
-| D16 a D19 | Embriaguez, menor e art. 310, veículo sem placa, toca ou ninho |
+| D16 a D19 | Embriaguez, menor e art. 310, veículo sem placa, toca ou ninho (fato desde 16/12/2026: art. 29 com reclusão de 2 a 5 anos, Lei 15.587/2026, rito DP) |
 | D20 | Sem irregularidade: orientação |
 | D21 a D27 | Trilha reiterada (art. 48), Mata Atlântica (art. 38-A), extração de areia, fuga, evento, habilitação, condutas na via |
 | D28 | Faixa de areia, pela Orientação 002/2ª Cia/1º BPAmb/2025: transitar com placa, CTB art. 187, I; sem placa, art. 193; estacionar com placa, art. 181, XVII; trechos liberados em Cidreira |

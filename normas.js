@@ -4,7 +4,8 @@
 
 // Crimes usados nas regras: pena máxima em meses (para o rito, Lei 9.099/95, art. 61).
 const CRIMES = {
-  'L9605-29': ['Lei 9.605/98, art. 29, §1º, II (destruir ninho, abrigo ou criadouro)', 12],
+  'L9605-29': ['Lei 9.605/98, art. 29, §1º, II (destruir ninho, abrigo ou criadouro; reclusão de 2 a 5 anos, Lei 15.587/2026)', 60],
+  'L9605-29-ant': ['Lei 9.605/98, art. 29, §1º, II (destruir ninho, abrigo ou criadouro; fato antes de 16/12/2026)', 12],
   'L9605-38A': ['Lei 9.605/98, art. 38-A (vegetação de Mata Atlântica em estágio médio ou avançado)', 36],
   'L9605-40': ['Lei 9.605/98, art. 40 (dano a Unidade de Conservação)', 60],
   'L9605-44': ['Lei 9.605/98, art. 44 (extrair areia de APP sem autorização)', 12],
@@ -188,7 +189,9 @@ function checar(ab, ctx = {}) {
   // D19: toca ou ninho.
   if (d.tocaNinho)
     add('D19', 'vermelho', `Toca, ninho ou abrigo destruído${d.especie ? ` (${d.especie})` : ''}${d.ameacada ? ', espécie ameaçada' : ''}.`, 'Lei 9.605/98, art. 29, §1º, II',
-      `Infração: ${DEC}, art. 38, §3º (${d.ameacada ? 250 : 25} UPF por indivíduo)${dobro}`, 'L9605-29');
+      `Infração: ${DEC}, art. 38, §3º (${d.ameacada ? 250 : 25} UPF por indivíduo)${dobro}`,
+      // Lei 15.587/2026, em vigor em 16/12/2026: pena maior, não retroage.
+      (ab.data || '') >= '2026-12-16' ? 'L9605-29' : 'L9605-29-ant');
 
   if (k.fuga) add('D24', 'vermelho', 'Fuga, desobediência ou embaraço à fiscalização.', 'Lei 9.605/98, art. 69', `Infração: ${DEC}, art. 93 (25 a 5.000 UPF)`, 'L9605-69');
   if (k.evento) add('D25', 'amarelo', 'Passeio ou evento organizado na área.', 'Lei 9.605/98, art. 2º; Lei 15.434/2020, art. 49', '', '', 'O organizador responde como coautor. Em UC, o evento precisa de autorização do gestor.');
