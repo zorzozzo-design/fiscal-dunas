@@ -368,3 +368,7 @@ button.mini { padding: 2px 8px; min-height: 28px; font-size: .8rem; }
 .inf .nome { font-weight: 600; }
 .inf .info { color: var(--muted); font-size: .85rem; font-weight: 400; }
 .inf p { margin: 0 0 8px; }
+.crime-inf { border-left: 3px solid var(--borda); padding: 6px 10px; margin: 0 0 10px; font-size: .9rem; }
+.crime-inf > span { display: block; font-size: .8rem; color: var(--muted); }
+.crime-inf.tc { border-left-color: var(--aviso); }
+.crime-inf.dp { border-left-color: var(--alerta); }

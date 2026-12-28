@@ -672,12 +672,15 @@ function telaInfracoes() {
     ${dobra('Sobre os códigos e valores', `<ul class="peq">${INFRACOES_NOTAS.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`)}<div id="listai"></div>`;
   const desenhar = () => {
     const q = semAcento(filtro.qi || '').trim(), qn = soAlnum(filtro.qi || '');
-    const vs = INFRACOES.filter(i => !q || semAcento([i.cod, i.titulo, i.amparo, i.quando, i.nat].join(' ')).includes(q)
+    const vs = INFRACOES.filter(i => !q || semAcento([i.cod, i.titulo, i.amparo, i.quando, i.nat, i.crimeNome, i.crimeRito, i.crimeSe].join(' ')).includes(q)
       || (qn.length >= 3 && soAlnum(i.cod).includes(qn)));
     $('#conti').textContent = `${vs.length} de ${INFRACOES.length} infrações`;
     $('#listai').innerHTML = vs.map(i => `<details class="card card-dobra inf"><summary><div><div class="nome">${esc(i.cod)} · ${esc(i.amparo.replace('CTB, ', ''))}</div>
       <div class="info">${esc(i.titulo)}</div></div></summary>
       <p>${esc(i.quando)}</p>
+      <div class="crime-inf ${i.crimeRito ? (i.crimeRito === 'DP' ? 'dp' : 'tc') : ''}"><span>Procedimento criminal</span>
+        ${i.crimeRito ? `<b>${i.crimeRito === 'DP' ? 'Condução à DP' : 'Termo circunstanciado (TC)'}</b>: ${esc(i.crimeNome)}.` : '<b>Sem crime</b>: só o AIT.'}
+        ${i.crimeSe ? `<br>${esc(i.crimeSe)}` : ''}</div>
       <div class="grade peq"><div><span>Natureza</span>${esc(natTxt(i))}</div><div><span>Valor</span>${reais(i.valor)}</div>
         <div><span>Pontos</span>${i.pontos ?? 'Suspensão direta'}</div><div><span>Infrator</span>${esc(i.infrator)}</div>
         <div><span>Medida administrativa</span>${esc(i.medida || 'Nenhuma')}</div><div><span>Órgão competente</span>${esc(i.orgao)}</div>

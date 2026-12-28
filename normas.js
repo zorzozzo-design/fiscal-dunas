@@ -291,42 +291,44 @@ const SUSP_ALC = 'Recolhimento do documento de habilitação e retenção do ve�
 const SUSP_REM = 'Recolhimento do documento de habilitação e remoção do veículo';
 const MOTO = 'Retenção do veículo até regularização e recolhimento do documento de habilitação';
 const OR2 = 'Orientação 002';
+// Procedimento criminal: pena máxima até 2 anos é TC (Lei 9.099/95, art. 61); acima, condução à DP.
+const procCriminal = k => k ? { crimeNome: CRIMES[k][0], crimeRito: CRIMES[k][1] <= 24 ? 'TC' : 'DP' } : { crimeNome: '', crimeRito: '' };
 const INFRACOES = [
-  { cod: '501-00', titulo: 'Dirigir veículo sem possuir CNH ou Permissão para Dirigir', amparo: 'CTB, art. 162, I', nat: 'Gravíssima', fator: 3, infrator: 'Condutor', medida: CNH, orgao: 'Estadual',
+  { cod: '501-00', crime: 'CTB-309', crimeSe: 'Só com perigo de dano. Sem perigo, só o AIT.', titulo: 'Dirigir veículo sem possuir CNH ou Permissão para Dirigir', amparo: 'CTB, art. 162, I', nat: 'Gravíssima', fator: 3, infrator: 'Condutor', medida: CNH, orgao: 'Estadual',
     quando: 'Condutor sem CNH, PPD ou ACC na via. Vale também para o menor de idade. Quem entregou a direção responde pelo 506-10 e pelo crime do art. 310.' },
-  { cod: '506-10', titulo: 'Entregar veículo a pessoa sem CNH ou Permissão para Dirigir', amparo: 'CTB, art. 163 c/c art. 162, I', nat: 'Gravíssima', fator: 3, infrator: 'Proprietário', medida: CNH, orgao: 'Estadual',
+  { cod: '506-10', crime: 'CTB-310', crimeSe: 'Não exige perigo de dano (STJ, Súmula 575).', titulo: 'Entregar veículo a pessoa sem CNH ou Permissão para Dirigir', amparo: 'CTB, art. 163 c/c art. 162, I', nat: 'Gravíssima', fator: 3, infrator: 'Proprietário', medida: CNH, orgao: 'Estadual',
     quando: 'O proprietário entregou o veículo a quem não tem CNH. Lavre junto com o 501-00 do condutor.' },
-  { cod: '511-80', titulo: 'Permitir posse/condução do veículo a pessoa sem CNH ou PPD', amparo: 'CTB, art. 164 c/c art. 162, I', nat: 'Gravíssima', fator: 3, infrator: 'Proprietário', medida: CNH, orgao: 'Estadual',
+  { cod: '511-80', crime: 'CTB-310', crimeSe: 'Não exige perigo de dano (STJ, Súmula 575).', titulo: 'Permitir posse/condução do veículo a pessoa sem CNH ou PPD', amparo: 'CTB, art. 164 c/c art. 162, I', nat: 'Gravíssima', fator: 3, infrator: 'Proprietário', medida: CNH, orgao: 'Estadual',
     quando: 'O proprietário deixou pessoa sem CNH pegar o veículo e conduzir. Use quando não houve entrega direta.' },
   { cod: '503-71', titulo: 'Dirigir veículo com CNH de categoria diferente da do veículo', amparo: 'CTB, art. 162, III', nat: 'Gravíssima', fator: 2, infrator: 'Condutor', medida: CNH, orgao: 'Estadual',
     quando: 'O condutor tem CNH, mas de outra categoria. Exemplo: CNH A no quadriciclo, que exige B.' },
-  { cod: '516-91', titulo: 'Dirigir sob a influência de álcool', amparo: 'CTB, art. 165', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_ALC, orgao: 'Estadual',
+  { cod: '516-91', crime: 'CTB-306', crimeSe: 'Com capacidade psicomotora alterada: teste a partir de 0,3 mg/L de ar alveolar ou sinais (art. 306, § 1º).', titulo: 'Dirigir sob a influência de álcool', amparo: 'CTB, art. 165', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_ALC, orgao: 'Estadual',
     quando: 'Sinais de embriaguez ou teste positivo. A suspensão é de 12 meses. Com sinais de embriaguez, há também o crime do art. 306: conduza à DP.' },
-  { cod: '757-90', titulo: 'Cond que se recusar a se submeter a qq dos proc prev no art. 277 do CTB', amparo: 'CTB, art. 165-A', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_ALC, orgao: 'Estadual',
+  { cod: '757-90', crime: 'CTB-306', crimeSe: 'A recusa sozinha não é crime. Com sinais de alteração, há o art. 306. Prove com vídeo ou testemunha (art. 306, § 2º).', titulo: 'Cond que se recusar a se submeter a qq dos proc prev no art. 277 do CTB', amparo: 'CTB, art. 165-A', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_ALC, orgao: 'Estadual',
     quando: 'O condutor recusou o teste, o exame ou a perícia. A tabela de 2016 cita o art. 277, § 3º, anterior ao art. 165-A. Confira o código no Talonário.' },
-  { cod: '524-00', titulo: 'Disputar corrida', amparo: 'CTB, art. 173', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual e municipal',
+  { cod: '524-00', crime: 'CTB-308', crimeSe: 'Com risco à incolumidade pública ou privada.', titulo: 'Disputar corrida', amparo: 'CTB, art. 173', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual e municipal',
     quando: 'Dois ou mais veículos disputam corrida na faixa de areia. É também crime do art. 308: conduza à DP.' },
-  { cod: '526-62', titulo: 'Participar na via como condutor em eventos organizados sem permissão', amparo: 'CTB, art. 174', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Municipal',
+  { cod: '526-62', crime: 'CTB-308', crimeSe: 'Só com corrida, competição ou exibição de manobra, e com risco.', titulo: 'Participar na via como condutor em eventos organizados sem permissão', amparo: 'CTB, art. 174', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Municipal',
     quando: 'Passeio, trilha ou encontro organizado de veículos na praia sem permissão da autoridade de trânsito. Lavre um AIT para cada condutor.' },
-  { cod: '525-82', titulo: 'Promover na via eventos organizados sem permissão', amparo: 'CTB, art. 174', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Pessoa física ou jurídica', medida: SUSP_REM, orgao: 'Municipal',
+  { cod: '525-82', crime: null, crimeSe: 'O art. 308 pune quem dirige. Para o organizador, consulte a assessoria.', titulo: 'Promover na via eventos organizados sem permissão', amparo: 'CTB, art. 174', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Pessoa física ou jurídica', medida: SUSP_REM, orgao: 'Municipal',
     quando: 'Use para quem organizou o evento. Os condutores respondem pelo 526-62 (art. 174, § 1º).' },
-  { cod: '526-63', titulo: 'Participar como condutor exib/demonst perícia em manobra de veic s/ permissão', amparo: 'CTB, art. 174', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Municipal',
+  { cod: '526-63', crime: 'CTB-308', crimeSe: 'Com risco à incolumidade pública ou privada.', titulo: 'Participar como condutor exib/demonst perícia em manobra de veic s/ permissão', amparo: 'CTB, art. 174', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Municipal',
     quando: 'Exibição de manobras para público ou grupo, sem permissão da autoridade de trânsito.' },
-  { cod: '527-41', titulo: 'Utiliz veíc demonst/exibir manobra perigosa mediante arrancada brusca', amparo: 'CTB, art. 175', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual',
+  { cod: '527-41', crime: 'CTB-308', crimeSe: 'Com risco à incolumidade pública ou privada.', titulo: 'Utiliz veíc demonst/exibir manobra perigosa mediante arrancada brusca', amparo: 'CTB, art. 175', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual',
     quando: `Arrancada brusca para exibir manobra. Pela ${OR2}, use o art. 175 só com imagens da manobra. Sem imagens, use o 581-95.` },
-  { cod: '527-42', titulo: 'Utiliz veíc dem/exibir manob perig med derrap/frenag c/desliz/arrast pneus', amparo: 'CTB, art. 175', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual',
+  { cod: '527-42', crime: 'CTB-308', crimeSe: 'Com risco à incolumidade pública ou privada.', titulo: 'Utiliz veíc dem/exibir manob perig med derrap/frenag c/desliz/arrast pneus', amparo: 'CTB, art. 175', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual',
     quando: `Cavalo de pau, zerinho ou derrapagem na areia. Pela ${OR2}, use só com imagens da manobra. Com risco, há também o crime do art. 308.` },
-  { cod: '574-61', titulo: 'Transitar em local/horário não permitido pela regul estabelecida p/ autoridade', amparo: 'CTB, art. 187, I', nat: 'Média', infrator: 'Condutor', medida: '', orgao: 'Municipal',
+  { cod: '574-61', crime: 'L9605-50', crimeSe: 'Só com dano à vegetação fixadora de duna.', titulo: 'Transitar em local/horário não permitido pela regul estabelecida p/ autoridade', amparo: 'CTB, art. 187, I', nat: 'Média', infrator: 'Condutor', medida: '', orgao: 'Municipal',
     quando: `Veículo com placa transitando na faixa de areia onde o trânsito é proibido. É o código da ${OR2} para o veículo com placa.` },
-  { cod: '581-95', titulo: 'Transitar com o veículo em ilhas, refúgios', amparo: 'CTB, art. 193', nat: 'Gravíssima', fator: 3, infrator: 'Condutor', medida: '', orgao: 'Municipal',
+  { cod: '581-95', crime: 'L9605-50', crimeSe: 'Só com dano à vegetação fixadora de duna.', titulo: 'Transitar com o veículo em ilhas, refúgios', amparo: 'CTB, art. 193', nat: 'Gravíssima', fator: 3, infrator: 'Condutor', medida: '', orgao: 'Municipal',
     quando: `Pela ${OR2}, use para o veículo sem placa na faixa de areia. Use também na manobra sem imagens.` },
-  { cod: '545-24', titulo: 'Estacionar nas ilhas ou refúgios', amparo: 'CTB, art. 181, VIII', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
+  { cod: '545-24', crime: 'L9605-50', crimeSe: 'Pela Orientação 002, este AIT acompanha o crime de dano à vegetação fixadora.', titulo: 'Estacionar nas ilhas ou refúgios', amparo: 'CTB, art. 181, VIII', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
     quando: `Pela ${OR2}, use na duna com dano à vegetação fixadora, junto com o crime do art. 50 da Lei 9.605.` },
   { cod: '554-11', titulo: 'Estacionar em desacordo com a regulamentação especificada pela sinalização', amparo: 'CTB, art. 181, XVII', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
     quando: `Pela ${OR2}, use para o veículo com placa estacionado na faixa de areia. Cite no AIT a placa do acesso à praia.` },
   { cod: '555-00', titulo: 'Estacionar em local/horário proibido especificamente pela sinalização', amparo: 'CTB, art. 181, XVIII', nat: 'Média', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
     quando: 'Use quando a placa do local é "Proibido Estacionar". Com a placa "Estacionamento Regulamentado", o código é o 554-11.' },
-  { cod: '639-44', titulo: 'Deixar de reduzir veloc onde haja intensa movimentação de pedestres', amparo: 'CTB, art. 220, XIV', nat: 'Gravíssima', infrator: 'Condutor', medida: '', orgao: 'Municipal',
+  { cod: '639-44', crime: 'CTB-311', crimeSe: 'Só com perigo de dano.', titulo: 'Deixar de reduzir veloc onde haja intensa movimentação de pedestres', amparo: 'CTB, art. 220, XIV', nat: 'Gravíssima', infrator: 'Condutor', medida: '', orgao: 'Municipal',
     quando: 'Veículo em velocidade alta perto de banhistas. Com perigo de dano, há também o crime do art. 311.' },
   { cod: '653-00', titulo: 'Usar no veículo equip c/ som em volume/freqüência não autorizados pelo Contran', amparo: 'CTB, art. 228', nat: 'Grave', infrator: 'Condutor', medida: 'Retenção do veículo para regularização', orgao: 'Municipal',
     quando: 'Som do veículo em volume alto na orla. Os limites de volume são do Contran.' },
@@ -344,9 +346,9 @@ const INFRACOES = [
     quando: 'Condutor de moto sem capacete. O art. 244 vale para motocicleta, motoneta e ciclomotor.' },
   { cod: '704-81', titulo: 'Conduzir motocicleta, motoneta e ciclomotor transportando passageiro s/ capacete', amparo: 'CTB, art. 244, II', nat: 'Gravíssima', susp: true, infrator: 'Condutor', medida: MOTO, orgao: 'Municipal',
     quando: 'O passageiro da moto está sem capacete. O AIT é do condutor.' },
-  { cod: '705-61', titulo: 'Conduzir motoc/moton/ciclomotor fazendo malabarismo/equilibrando-se em uma roda', amparo: 'CTB, art. 244, III', nat: 'Gravíssima', susp: true, infrator: 'Condutor', medida: MOTO, orgao: 'Municipal',
+  { cod: '705-61', crime: 'CTB-308', crimeSe: 'Só em exibição de manobra com risco a pessoas.', titulo: 'Conduzir motoc/moton/ciclomotor fazendo malabarismo/equilibrando-se em uma roda', amparo: 'CTB, art. 244, III', nat: 'Gravíssima', susp: true, infrator: 'Condutor', medida: MOTO, orgao: 'Municipal',
     quando: 'Moto empinada ou com malabarismo na areia.' },
-].map(i => ({ ...i, valor: valorMulta(i.nat, i.fator), pontos: i.susp ? null : PONTOS[i.nat] }));
+].map(i => ({ ...i, valor: valorMulta(i.nat, i.fator), pontos: i.susp ? null : PONTOS[i.nat], ...procCriminal(i.crime) }));
 // Avisos do topo da aba Infrações.
 const INFRACOES_NOTAS = [
   'Códigos e títulos: tabela da Portaria Denatran 3/2016. Confira o código no Talonário antes de lavrar o AIT.',
@@ -354,6 +356,7 @@ const INFRACOES_NOTAS = [
   'A penalidade de apreensão do veículo foi revogada em 2016. Na medida administrativa, fica a remoção.',
   'Os arts. 181 e 218 são do órgão municipal desde a Lei 14.599/2023 (CTB, art. 24, § 4º). A BM autua pelo convênio (art. 25).',
   'Na suspensão direta, a tabela do Denatran não traz pontos.',
+  'Crime com pena máxima até 2 anos: lavre TC (Lei 9.099/95, art. 61). Acima de 2 anos, conduza à DP. Com mais de um crime, some as penas no painel da abordagem.',
 ];
 
 // Resumo para o Guia (consulta offline).

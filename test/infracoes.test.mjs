@@ -37,3 +37,20 @@ test('descrições seguem o ASD-STE100: frases com até 25 palavras', () => {
   const longas = INFRACOES.flatMap(i => frases(i.quando)).filter(f => palavras(f) > 25);
   assert.deepEqual(longas, []);
 });
+
+test('procedimento criminal: crime existe e rito segue a Lei 9.099/95, art. 61', () => {
+  const { CRIMES } = globalThis.Normas;
+  const por = c => INFRACOES.find(i => i.cod === c);
+  for (const i of INFRACOES) {
+    if (i.crime) { assert.ok(CRIMES[i.crime], `${i.cod}: ${i.crime}`); assert.equal(i.crimeRito, CRIMES[i.crime][1] <= 24 ? 'TC' : 'DP', i.cod); }
+    else assert.equal(i.crimeRito, '', i.cod);
+  }
+  assert.equal(por('516-91').crimeRito, 'DP'); // art. 306: até 3 anos
+  assert.equal(por('527-42').crimeRito, 'DP'); // art. 308: até 3 anos
+  assert.equal(por('501-00').crimeRito, 'TC'); // art. 309: até 1 ano
+  assert.equal(por('506-10').crimeRito, 'TC'); // art. 310: até 1 ano
+  assert.equal(por('639-44').crimeRito, 'TC'); // art. 311: até 1 ano
+  assert.equal(por('658-00').crimeRito, '');
+  const longas = INFRACOES.flatMap(i => frases(i.crimeSe || '')).filter(f => palavras(f) > 25);
+  assert.deepEqual(longas, []);
+});
