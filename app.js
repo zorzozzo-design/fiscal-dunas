@@ -1,4 +1,4 @@
-const { FEICOES, areasDoPonto, checar, rito, crimesDe, agravantes, basesApreensao, CRIMES, GUIA, METODOS_PREAMAR } = window.Normas;
+const { FEICOES, areasDoPonto, checar, rito, crimesDe, agravantes, basesApreensao, CRIMES, GUIA, METODOS_PREAMAR, INFRACOES, INFRACOES_NOTAS } = window.Normas;
 const { NOTIF_ABERTURA, DESTINOS, descVeiculo, motivoSugerido, notificacao, termoApreensao, autoConstatacao, historicoBO, pendenciasDe, lembreteBackup, relatorioFotografico, fotoInfo,
   notificacaoTermica, termoTermico, autoTermico, numerar, resumoPeriodo, csvAbordagens } = window.Docs;
 const { lerExif } = window.Fotos;
@@ -651,13 +651,41 @@ let sairSemSalvar = () => false, salvarPendente = () => {};
 // ---------- guia de consulta rápida (offline) ----------
 // Card recolhível: o título é o botão de abrir e fechar.
 const dobra = (titulo, corpo, aberto = false) => `<details class="card card-dobra"${aberto ? ' open' : ''}><summary><h2>${esc(titulo)}</h2></summary>${corpo}</details>`;
+const abasGuia = aba => `<div class="abas-seg">${[['guia', '#/guia', 'Guia'], ['inf', '#/infracoes', 'Infrações']]
+  .map(([k, h, t]) => `<a href="${h}" class="${aba === k ? 'ativo' : ''}">${t}</a>`).join('')}</div>`;
 function telaGuia() {
-  app.innerHTML = `<div class="card"><h1>Guia rápido</h1><p class="muted peq">Resumo da base legal do app. O app indica o enquadramento, mas não autua. Confirme sempre o enquadramento.</p></div>
+  app.innerHTML = `<div class="card">${abasGuia('guia')}<h1>Guia rápido</h1><p class="muted peq">Resumo da base legal do app. O app indica o enquadramento, mas não autua. Confirme sempre o enquadramento.</p></div>
     ${GUIA.map(([t, x], i) => dobra(t, `<p>${esc(x)}</p>`, i === 0)).join('')}
     ${dobra('Crimes e pena máxima', `<div class="tabela"><table><thead><tr><th>Crime</th><th>Pena máxima</th><th>Rito isolado</th></tr></thead>
       <tbody>${Object.values(CRIMES).map(([n, m]) => `<tr><td>${esc(n)}</td><td>${m / 12 >= 1 ? `${m / 12} ano(s)` : `${m} meses`}</td><td>${m <= 24 ? 'TC' : 'DP'}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted peq">Com mais de um crime, o app soma as penas máximas. Até 2 anos, o rito é TC (Lei 9.099/95, art. 61).</p>`)}
     ${dobra('UPF-RS', '<p>As multas do Dec. RS 55.374/2020 são em UPF. Em 2026, 1 UPF = R$ 28,3264 (250 UPF = R$ 7.081,60). O valor final é da autoridade julgadora.</p>')}`;
+}
+
+// ---------- infrações de trânsito da orla (offline) ----------
+const reais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const natTxt = i => `${i.nat}${i.fator > 1 ? ` (multa ${i.fator} vezes)` : ''}`;
+function telaInfracoes() {
+  app.innerHTML = `<div class="card">${abasGuia('inf')}<h1>Infrações de trânsito na orla</h1>
+    <input id="qi" type="search" placeholder="Código, artigo ou palavra" value="${esc(filtro.qi || '')}" autocomplete="off">
+    <p id="conti" class="muted peq"></p></div>
+    ${dobra('Sobre os códigos e valores', `<ul class="peq">${INFRACOES_NOTAS.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`)}<div id="listai"></div>`;
+  const desenhar = () => {
+    const q = semAcento(filtro.qi || '').trim(), qn = soAlnum(filtro.qi || '');
+    const vs = INFRACOES.filter(i => !q || semAcento([i.cod, i.titulo, i.amparo, i.quando, i.nat].join(' ')).includes(q)
+      || (qn.length >= 3 && soAlnum(i.cod).includes(qn)));
+    $('#conti').textContent = `${vs.length} de ${INFRACOES.length} infrações`;
+    $('#listai').innerHTML = vs.map(i => `<details class="card card-dobra inf"><summary><div><div class="nome">${esc(i.cod)} · ${esc(i.amparo.replace('CTB, ', ''))}</div>
+      <div class="info">${esc(i.titulo)}</div></div></summary>
+      <p>${esc(i.quando)}</p>
+      <div class="grade peq"><div><span>Natureza</span>${esc(natTxt(i))}</div><div><span>Valor</span>${reais(i.valor)}</div>
+        <div><span>Pontos</span>${i.pontos ?? 'Suspensão direta'}</div><div><span>Infrator</span>${esc(i.infrator)}</div>
+        <div><span>Medida administrativa</span>${esc(i.medida || 'Nenhuma')}</div><div><span>Órgão competente</span>${esc(i.orgao)}</div>
+        <div><span>Amparo legal</span>${esc(i.amparo)}</div></div></details>`).join('')
+      || '<div class="card muted peq">Nenhuma infração.</div>';
+  };
+  $('#qi').oninput = e => { filtro.qi = e.target.value; desenhar(); };
+  desenhar();
 }
 
 // ---------- dados ----------
@@ -804,12 +832,14 @@ function rotear() {
   document.body.classList.remove('com-barra');
   const h = location.hash;
   const secao = /^#\/(ab\/|denuncia|relatorio)/.test(h) ? '#/' : h || '#/';
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('ativo', a.getAttribute('href') === secao));
+  const secaoNav = secao === '#/infracoes' ? '#/guia' : secao;
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('ativo', a.getAttribute('href') === secaoNav));
   if (h === '#/denuncias') return telaDenuncias();
   if (h === '#/relatorio') return telaRelatorio();
   if (h.startsWith('#/denuncia/')) return telaDenuncia(h.slice(11));
   if (h.startsWith('#/ab/')) return telaAbordagem(h.slice(5));
   if (h === '#/guia') return telaGuia();
+  if (h === '#/infracoes') return telaInfracoes();
   if (h === '#/dados') return telaDados();
   return telaAbordagens();
 }

@@ -280,6 +280,82 @@ function basesApreensao(ab, motivos, ctx = {}) {
   ];
 }
 
+// Infrações de trânsito mais comuns na orla (aba Infrações do Guia).
+// Natureza, fator, medida e valores: CTB (arts. 258 e 259, redação da Lei 13.281/2016). Código e título: tabela da Portaria Denatran 3/2016.
+// Órgão: coluna "Órgão competente" da mesma tabela. susp: penalidade de suspensão direta (a tabela não traz pontos).
+const MULTA_BASE = { Gravíssima: 293.47, Grave: 195.23, Média: 130.16, Leve: 88.38 };
+const PONTOS = { Gravíssima: 7, Grave: 5, Média: 4, Leve: 3 };
+const valorMulta = (nat, fator = 1) => Math.round(MULTA_BASE[nat] * fator * 100) / 100;
+const CNH = 'Retenção do veículo até apresentar condutor habilitado';
+const SUSP_ALC = 'Recolhimento do documento de habilitação e retenção do veículo';
+const SUSP_REM = 'Recolhimento do documento de habilitação e remoção do veículo';
+const MOTO = 'Retenção do veículo até regularização e recolhimento do documento de habilitação';
+const OR2 = 'Orientação 002';
+const INFRACOES = [
+  { cod: '501-00', titulo: 'Dirigir veículo sem possuir CNH ou Permissão para Dirigir', amparo: 'CTB, art. 162, I', nat: 'Gravíssima', fator: 3, infrator: 'Condutor', medida: CNH, orgao: 'Estadual',
+    quando: 'Condutor sem CNH, PPD ou ACC na via. Vale também para o menor de idade. Quem entregou a direção responde pelo 506-10 e pelo crime do art. 310.' },
+  { cod: '506-10', titulo: 'Entregar veículo a pessoa sem CNH ou Permissão para Dirigir', amparo: 'CTB, art. 163 c/c art. 162, I', nat: 'Gravíssima', fator: 3, infrator: 'Proprietário', medida: CNH, orgao: 'Estadual',
+    quando: 'O proprietário entregou o veículo a quem não tem CNH. Lavre junto com o 501-00 do condutor.' },
+  { cod: '511-80', titulo: 'Permitir posse/condução do veículo a pessoa sem CNH ou PPD', amparo: 'CTB, art. 164 c/c art. 162, I', nat: 'Gravíssima', fator: 3, infrator: 'Proprietário', medida: CNH, orgao: 'Estadual',
+    quando: 'O proprietário deixou pessoa sem CNH pegar o veículo e conduzir. Use quando não houve entrega direta.' },
+  { cod: '503-71', titulo: 'Dirigir veículo com CNH de categoria diferente da do veículo', amparo: 'CTB, art. 162, III', nat: 'Gravíssima', fator: 2, infrator: 'Condutor', medida: CNH, orgao: 'Estadual',
+    quando: 'O condutor tem CNH, mas de outra categoria. Exemplo: CNH A no quadriciclo, que exige B.' },
+  { cod: '516-91', titulo: 'Dirigir sob a influência de álcool', amparo: 'CTB, art. 165', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_ALC, orgao: 'Estadual',
+    quando: 'Sinais de embriaguez ou teste positivo. A suspensão é de 12 meses. Com sinais de embriaguez, há também o crime do art. 306: conduza à DP.' },
+  { cod: '757-90', titulo: 'Cond que se recusar a se submeter a qq dos proc prev no art. 277 do CTB', amparo: 'CTB, art. 165-A', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_ALC, orgao: 'Estadual',
+    quando: 'O condutor recusou o teste, o exame ou a perícia. A tabela de 2016 cita o art. 277, § 3º, anterior ao art. 165-A. Confira o código no Talonário.' },
+  { cod: '524-00', titulo: 'Disputar corrida', amparo: 'CTB, art. 173', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual e municipal',
+    quando: 'Dois ou mais veículos disputam corrida na faixa de areia. É também crime do art. 308: conduza à DP.' },
+  { cod: '526-62', titulo: 'Participar na via como condutor em eventos organizados sem permissão', amparo: 'CTB, art. 174', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Municipal',
+    quando: 'Passeio, trilha ou encontro organizado de veículos na praia sem permissão da autoridade de trânsito. Lavre um AIT para cada condutor.' },
+  { cod: '525-82', titulo: 'Promover na via eventos organizados sem permissão', amparo: 'CTB, art. 174', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Pessoa física ou jurídica', medida: SUSP_REM, orgao: 'Municipal',
+    quando: 'Use para quem organizou o evento. Os condutores respondem pelo 526-62 (art. 174, § 1º).' },
+  { cod: '526-63', titulo: 'Participar como condutor exib/demonst perícia em manobra de veic s/ permissão', amparo: 'CTB, art. 174', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Municipal',
+    quando: 'Exibição de manobras para público ou grupo, sem permissão da autoridade de trânsito.' },
+  { cod: '527-41', titulo: 'Utiliz veíc demonst/exibir manobra perigosa mediante arrancada brusca', amparo: 'CTB, art. 175', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual',
+    quando: `Arrancada brusca para exibir manobra. Pela ${OR2}, use o art. 175 só com imagens da manobra. Sem imagens, use o 581-95.` },
+  { cod: '527-42', titulo: 'Utiliz veíc dem/exibir manob perig med derrap/frenag c/desliz/arrast pneus', amparo: 'CTB, art. 175', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual',
+    quando: `Cavalo de pau, zerinho ou derrapagem na areia. Pela ${OR2}, use só com imagens da manobra. Com risco, há também o crime do art. 308.` },
+  { cod: '574-61', titulo: 'Transitar em local/horário não permitido pela regul estabelecida p/ autoridade', amparo: 'CTB, art. 187, I', nat: 'Média', infrator: 'Condutor', medida: '', orgao: 'Municipal',
+    quando: `Veículo com placa transitando na faixa de areia onde o trânsito é proibido. É o código da ${OR2} para o veículo com placa.` },
+  { cod: '581-95', titulo: 'Transitar com o veículo em ilhas, refúgios', amparo: 'CTB, art. 193', nat: 'Gravíssima', fator: 3, infrator: 'Condutor', medida: '', orgao: 'Municipal',
+    quando: `Pela ${OR2}, use para o veículo sem placa na faixa de areia. Use também na manobra sem imagens.` },
+  { cod: '545-24', titulo: 'Estacionar nas ilhas ou refúgios', amparo: 'CTB, art. 181, VIII', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
+    quando: `Pela ${OR2}, use na duna com dano à vegetação fixadora, junto com o crime do art. 50 da Lei 9.605.` },
+  { cod: '554-11', titulo: 'Estacionar em desacordo com a regulamentação especificada pela sinalização', amparo: 'CTB, art. 181, XVII', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
+    quando: `Pela ${OR2}, use para o veículo com placa estacionado na faixa de areia. Cite no AIT a placa do acesso à praia.` },
+  { cod: '555-00', titulo: 'Estacionar em local/horário proibido especificamente pela sinalização', amparo: 'CTB, art. 181, XVIII', nat: 'Média', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
+    quando: 'Use quando a placa do local é "Proibido Estacionar". Com a placa "Estacionamento Regulamentado", o código é o 554-11.' },
+  { cod: '639-44', titulo: 'Deixar de reduzir veloc onde haja intensa movimentação de pedestres', amparo: 'CTB, art. 220, XIV', nat: 'Gravíssima', infrator: 'Condutor', medida: '', orgao: 'Municipal',
+    quando: 'Veículo em velocidade alta perto de banhistas. Com perigo de dano, há também o crime do art. 311.' },
+  { cod: '653-00', titulo: 'Usar no veículo equip c/ som em volume/freqüência não autorizados pelo Contran', amparo: 'CTB, art. 228', nat: 'Grave', infrator: 'Condutor', medida: 'Retenção do veículo para regularização', orgao: 'Municipal',
+    quando: 'Som do veículo em volume alto na orla. Os limites de volume são do Contran.' },
+  { cod: '656-40', titulo: 'Conduzir o veículo transportando passageiros em compartimento de carga', amparo: 'CTB, art. 230, II', nat: 'Gravíssima', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
+    quando: 'Pessoas na caçamba da camionete. A caçamba é o compartimento de carga.' },
+  { cod: '694-71', titulo: 'Conduzir pessoas nas partes externas do veículo', amparo: 'CTB, art. 235', nat: 'Grave', infrator: 'Condutor', medida: 'Retenção do veículo para transbordo', orgao: 'Municipal',
+    quando: 'Pessoas no teto, no estribo ou penduradas fora do veículo. Pessoas na caçamba: use o 656-40.' },
+  { cod: '658-00', titulo: 'Conduzir o veículo sem qualquer uma das placas de identificação', amparo: 'CTB, art. 230, IV', nat: 'Gravíssima', infrator: 'Proprietário', medida: 'Remoção do veículo', orgao: 'Estadual',
+    quando: `Veículo sem placa na rua ou no acesso à praia. Na faixa de areia, a ${OR2} indica o 581-95. No Talonário, use "Novo Auto Sem Placa".` },
+  { cod: '659-91', titulo: 'Conduzir o veículo que não esteja registrado', amparo: 'CTB, art. 230, V', nat: 'Gravíssima', infrator: 'Proprietário', medida: 'Remoção do veículo', orgao: 'Estadual',
+    quando: 'Veículo que nunca teve registro no Detran. Lance chassi, cor, marca e modelo.' },
+  { cod: '659-92', titulo: 'Conduzir o veículo registrado que não esteja devidamente licenciado', amparo: 'CTB, art. 230, V', nat: 'Gravíssima', infrator: 'Proprietário', medida: 'Remoção do veículo', orgao: 'Estadual',
+    quando: 'Veículo registrado, mas com o licenciamento anual vencido.' },
+  { cod: '703-01', titulo: 'Conduzir motocicleta, motoneta e ciclomotor sem capacete de segurança', amparo: 'CTB, art. 244, I', nat: 'Gravíssima', susp: true, infrator: 'Condutor', medida: MOTO, orgao: 'Estadual e municipal',
+    quando: 'Condutor de moto sem capacete. O art. 244 vale para motocicleta, motoneta e ciclomotor.' },
+  { cod: '704-81', titulo: 'Conduzir motocicleta, motoneta e ciclomotor transportando passageiro s/ capacete', amparo: 'CTB, art. 244, II', nat: 'Gravíssima', susp: true, infrator: 'Condutor', medida: MOTO, orgao: 'Municipal',
+    quando: 'O passageiro da moto está sem capacete. O AIT é do condutor.' },
+  { cod: '705-61', titulo: 'Conduzir motoc/moton/ciclomotor fazendo malabarismo/equilibrando-se em uma roda', amparo: 'CTB, art. 244, III', nat: 'Gravíssima', susp: true, infrator: 'Condutor', medida: MOTO, orgao: 'Municipal',
+    quando: 'Moto empinada ou com malabarismo na areia.' },
+].map(i => ({ ...i, valor: valorMulta(i.nat, i.fator), pontos: i.susp ? null : PONTOS[i.nat] }));
+// Avisos do topo da aba Infrações.
+const INFRACOES_NOTAS = [
+  'Códigos e títulos: tabela da Portaria Denatran 3/2016. Confira o código no Talonário antes de lavrar o AIT.',
+  'Valores: CTB, art. 258. Gravíssima R$ 293,47, grave R$ 195,23, média R$ 130,16 e leve R$ 88,38. Pontos: art. 259.',
+  'A penalidade de apreensão do veículo foi revogada em 2016. Na medida administrativa, fica a remoção.',
+  'Os arts. 181 e 218 são do órgão municipal desde a Lei 14.599/2023 (CTB, art. 24, § 4º). A BM autua pelo convênio (art. 25).',
+  'Na suspensão direta, a tabela do Denatran não traz pontos.',
+];
+
 // Resumo para o Guia (consulta offline).
 const GUIA = [
   ['Primeiro o local', 'Classifique o local primeiro. Praia aberta ao público, rua e estrada são via, e nelas o CTB vale. Duna fechada, Tuia e área privada ficam fora de via. Fora de via, use a matriz ambiental e os crimes de trânsito que não exigem via (CTB, arts. 306, 310 e 311).'],
@@ -297,5 +373,5 @@ const GUIA = [
   ['Sem irregularidade', 'Registre a orientação (Lei 15.434, art. 13). Na próxima abordagem, a orientação registrada prova o uso reiterado.'],
 ];
 
-globalThis.Normas = { CRIMES, FEICOES, METODOS_PREAMAR, TIPOS_SEM_PLACA, CORREDOR_LENCOIS, noPoligono, areasDoPonto, faixaLagoa, classificar, feriado, agravantes, idade, checar, rito, crimesDe, basesApreensao, GUIA };
+globalThis.Normas = { CRIMES, FEICOES, METODOS_PREAMAR, TIPOS_SEM_PLACA, CORREDOR_LENCOIS, noPoligono, areasDoPonto, faixaLagoa, classificar, feriado, agravantes, idade, checar, rito, crimesDe, basesApreensao, GUIA, INFRACOES, INFRACOES_NOTAS, MULTA_BASE, valorMulta };
 })();

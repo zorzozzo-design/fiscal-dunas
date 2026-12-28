@@ -364,3 +364,7 @@ button.mini { padding: 2px 8px; min-height: 28px; font-size: .8rem; }
 .tab-rel td { padding: 6px 4px; border-bottom: 1px solid var(--borda); }
 .tab-rel td:first-child { white-space: normal; overflow-wrap: anywhere; }
 .tab-rel td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+/* Aba Infrações: código e artigo no título do card, título oficial abaixo. */
+.inf .nome { font-weight: 600; }
+.inf .info { color: var(--muted); font-size: .85rem; font-weight: 400; }
+.inf p { margin: 0 0 8px; }
