@@ -651,10 +651,8 @@ let sairSemSalvar = () => false, salvarPendente = () => {};
 // ---------- guia de consulta rápida (offline) ----------
 // Card recolhível: o título é o botão de abrir e fechar.
 const dobra = (titulo, corpo, aberto = false) => `<details class="card card-dobra"${aberto ? ' open' : ''}><summary><h2>${esc(titulo)}</h2></summary>${corpo}</details>`;
-const abasGuia = aba => `<div class="abas-seg">${[['guia', '#/guia', 'Guia'], ['inf', '#/infracoes', 'Infrações']]
-  .map(([k, h, t]) => `<a href="${h}" class="${aba === k ? 'ativo' : ''}">${t}</a>`).join('')}</div>`;
 function telaGuia() {
-  app.innerHTML = `<div class="card">${abasGuia('guia')}<h1>Guia rápido</h1><p class="muted peq">Resumo da base legal do app. O app indica o enquadramento, mas não autua. Confirme sempre o enquadramento.</p></div>
+  app.innerHTML = `<div class="card"><h1>Guia rápido</h1><p class="muted peq">Resumo da base legal do app. O app indica o enquadramento, mas não autua. Confirme sempre o enquadramento.</p></div>
     ${GUIA.map(([t, x], i) => dobra(t, `<p>${esc(x)}</p>`, i === 0)).join('')}
     ${dobra('Crimes e pena máxima', `<div class="tabela"><table><thead><tr><th>Crime</th><th>Pena máxima</th><th>Rito isolado</th></tr></thead>
       <tbody>${Object.values(CRIMES).map(([n, m]) => `<tr><td>${esc(n)}</td><td>${m / 12 >= 1 ? `${m / 12} ano(s)` : `${m} meses`}</td><td>${m <= 24 ? 'TC' : 'DP'}</td></tr>`).join('')}</tbody></table></div>
@@ -666,7 +664,7 @@ function telaGuia() {
 const reais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const natTxt = i => `${i.nat}${i.fator > 1 ? ` (multa ${i.fator} vezes)` : ''}`;
 function telaInfracoes() {
-  app.innerHTML = `<div class="card">${abasGuia('inf')}<h1>Infrações de trânsito na orla</h1>
+  app.innerHTML = `<div class="card"><h1>Infrações de trânsito na orla</h1>
     <input id="qi" type="search" placeholder="Código, artigo ou palavra" value="${esc(filtro.qi || '')}" autocomplete="off">
     <p id="conti" class="muted peq"></p></div>
     ${dobra('Sobre os códigos e valores', `<ul class="peq">${INFRACOES_NOTAS.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`)}<div id="listai"></div>`;
@@ -835,8 +833,9 @@ function rotear() {
   document.body.classList.remove('com-barra');
   const h = location.hash;
   const secao = /^#\/(ab\/|denuncia|relatorio)/.test(h) ? '#/' : h || '#/';
-  const secaoNav = secao === '#/infracoes' ? '#/guia' : secao;
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('ativo', a.getAttribute('href') === secaoNav));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('ativo', a.getAttribute('href') === secao));
+  // Menu com rolagem lateral no celular: traz a aba ativa para a área visível.
+  document.querySelector('#nav a.ativo')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   if (h === '#/denuncias') return telaDenuncias();
   if (h === '#/relatorio') return telaRelatorio();
   if (h.startsWith('#/denuncia/')) return telaDenuncia(h.slice(11));

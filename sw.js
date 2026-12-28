@@ -1,5 +1,5 @@
-// conteudo: 53c5e32dccad
-const CACHE = 'fdunas-v42';
+// conteudo: 7a56329133e0
+const CACHE = 'fdunas-v43';
 const ARQUIVOS = ['./', 'index.html', 'app.js', 'normas.js', 'docs.js', 'fotos.js', 'camadas.js', 'style.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 // Instala a versão nova baixando tudo do servidor (cache:'reload' ignora a cópia antiga do navegador).

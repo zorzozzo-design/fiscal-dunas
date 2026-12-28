@@ -372,3 +372,9 @@ button.mini { padding: 2px 8px; min-height: 28px; font-size: .8rem; }
 .crime-inf > span { display: block; font-size: .8rem; color: var(--muted); }
 .crime-inf.tc { border-left-color: var(--aviso); }
 .crime-inf.dp { border-left-color: var(--alerta); }
+/* Menu superior: as abas rolam para os lados no celular; tema e bloqueio ficam fixos à direita. */
+nav { min-width: 0; }
+nav > button { flex: none; }
+.nav-abas { display: flex; gap: inherit; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+.nav-abas::-webkit-scrollbar { display: none; }
+.nav-abas a { flex: none; scroll-snap-align: start; }
