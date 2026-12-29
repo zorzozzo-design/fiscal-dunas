@@ -30,7 +30,7 @@ test('cada infração tem código, título, amparo, natureza e descrição', () 
 
 test('códigos usados pela Nota de Serviço 001/2026 e pelo painel estão na aba', () => {
   const cods = INFRACOES.map(i => i.cod);
-  for (const c of ['574-61', '554-11', '555-00', '556-80', '527-41', '527-42']) assert.ok(cods.includes(c), c);
+  for (const c of ['574-61', '581-95', '554-11', '555-00', '556-80', '527-41', '527-42']) assert.ok(cods.includes(c), c);
   // "placa" na Nota é a sinalização do local: a aba não pode ligar o 581-95 ao veículo sem placa de identificação.
   assert.ok(!INFRACOES.some(i => /veículo sem placa na faixa|veículo com placa (estacionado|transitando)/i.test(i.quando)));
 });

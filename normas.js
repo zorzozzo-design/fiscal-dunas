@@ -251,8 +251,9 @@ function checar(ab, ctx = {}) {
       aviso('D28', 'amarelo', 'Veículo estacionado na faixa de areia sem placa no local. O AIT do art. 181 exige a placa. Oriente e registre.', `${ORIENTACAO}, item 3, b`);
     else
       add('D28', 'vermelho', `Veículo transitando na faixa de areia${placa ? ', em trecho com placa de proibição' : ''}.`, 'Lei RS 9.204/1991, art. 1º',
-        `AIT: CTB, art. 187, I (cód. 57461, média). ${ORIENTACAO}`, '',
-        `Sem abordagem, lavre o AIT só com o veículo.${placa ? '' : ' Sem placa no local, cite a Lei RS 9.204/1991 no AIT.'} Confira dano à vegetação fixadora (art. 50).`);
+        // Sem placa de proibição no local, o 4º Pel mantém o art. 193 (decisão do Rafael, 29/12/2026).
+        placa ? `AIT: CTB, art. 187, I (cód. 57461, média). ${ORIENTACAO}` : 'AIT: CTB, art. 193 (cód. 58195, gravíssima), sem placa de proibição no local', '',
+        'Sem abordagem, lavre o AIT só com o veículo. Confira dano à vegetação fixadora (art. 50).');
     if (semAcentoN(ab.municipio) === 'cidreira')
       aviso('D28', 'info', 'Em Cidreira, a lei libera veículo na orla da Rua Maestro Medanha (Salinas) à divisa com Tramandaí e da Av. G ao terminal turístico. Confira o trecho.', 'Lei Cidreira 628/1997, art. 4º (Lei 3.203/2024)');
   }
@@ -323,9 +324,9 @@ const INFRACOES = [
   { cod: '527-42', crime: 'CTB-308', crimeSe: 'Com risco à incolumidade pública ou privada.', titulo: 'Utiliz veíc dem/exibir manob perig med derrap/frenag c/desliz/arrast pneus', amparo: 'CTB, art. 175', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual',
     quando: `Cavalo de pau, zerinho ou derrapagem na areia. Pela ${OR2}, lavre junto com o crime do art. 308 e com o 574-61.` },
   { cod: '574-61', crime: 'L9605-50', crimeSe: 'Só com dano à vegetação fixadora de duna.', titulo: 'Transitar em local/horário não permitido pela regul estabelecida p/ autoridade', amparo: 'CTB, art. 187, I', nat: 'Média', infrator: 'Condutor', medida: '', orgao: 'Municipal',
-    quando: `Veículo transitando na faixa de areia, com ou sem placa de proibição no local. É o código da ${OR2}. Sem abordagem, lavre o AIT só com o veículo.` },
+    quando: `Veículo transitando na faixa de areia com placa de proibição no local. É o código da ${OR2}. Sem abordagem, lavre o AIT só com o veículo.` },
   { cod: '581-95', crime: 'L9605-50', crimeSe: 'Só com dano à vegetação fixadora de duna.', titulo: 'Transitar com o veículo em ilhas, refúgios', amparo: 'CTB, art. 193', nat: 'Gravíssima', fator: 3, infrator: 'Condutor', medida: '', orgao: 'Municipal',
-    quando: `Veículo em ilha ou refúgio de trânsito. Na faixa de areia, a ${OR2} indica o 574-61.` },
+    quando: 'Veículo transitando na faixa de areia sem placa de proibição no local. Com a placa no local, use o 574-61.' },
   { cod: '545-24', crime: 'L9605-50', crimeSe: 'Só com dano à vegetação fixadora de duna.', titulo: 'Estacionar nas ilhas ou refúgios', amparo: 'CTB, art. 181, VIII', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
     quando: `Veículo estacionado em ilha ou refúgio. Na duna com dano, a ${OR2} indica o AIT pela conduta: 574-61 ou art. 181 pela placa.` },
   { cod: '554-11', titulo: 'Estacionar em desacordo com a regulamentação especificada pela sinalização', amparo: 'CTB, art. 181, XVII', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
@@ -369,7 +370,7 @@ const INFRACOES_NOTAS = [
 const GUIA = [
   ['Primeiro o local', 'Classifique o local primeiro. Praia aberta ao público, rua e estrada são via, e nelas o CTB vale. Duna fechada, Tuia e área privada ficam fora de via. Fora de via, use a matriz ambiental e os crimes de trânsito que não exigem via (CTB, arts. 306, 310 e 311).'],
   ['APP', 'A vegetação fixadora de duna é APP em qualquer distância (Lei 12.651, art. 4º, VI). A restinga até 300 m da preamar também é APP, incluídas as dunas (Res. CONAMA 303, art. 3º, IX, a). Esta regra vem de um precedente da 2ª Turma do STJ (REsp 1.827.303/SC), não vinculante. A faixa de lagoa natural é APP. Na zona rural, a faixa é de 100 m, ou 50 m em lagoa de até 20 ha. Na zona urbana, é de 30 m. O banhado também é protegido (Lei 15.434, art. 144). A Res. 303 (art. 3º, XI) faz da duna APP em qualquer lugar. O STJ ainda não decidiu sobre este inciso. A Res. 302 vale só para reservatório artificial, como açude ou barragem.'],
-  ['Faixa de areia', 'Siga a Nota de Serviço 001/2ª Cia/1º BPAmb/2026. A praia aberta à circulação é via (CTB, art. 2º, parágrafo único). Transitar: CTB, art. 187, I (cód. 57461). Sem abordagem, lavre o AIT só com o veículo. Estacionar: art. 181, pela placa do local. Placa de estacionamento regulamentado: XVII (cód. 55411). Placa de proibido estacionar: XVIII (cód. 55500). Placa de proibido parar e estacionar: XIX (cód. 55680). Sem o condutor, remova o veículo. A base estadual é a Lei RS 9.204/1991. Em Cidreira, a Lei 628/1997 libera dois trechos da orla.'],
+  ['Faixa de areia', 'Siga a Nota de Serviço 001/2ª Cia/1º BPAmb/2026. A praia aberta à circulação é via (CTB, art. 2º, parágrafo único). Transitar com placa de proibição no local: CTB, art. 187, I (cód. 57461). Sem placa de proibição no local: art. 193 (cód. 58195). Sem abordagem, lavre o AIT só com o veículo. Estacionar: art. 181, pela placa do local. Placa de estacionamento regulamentado: XVII (cód. 55411). Placa de proibido estacionar: XVIII (cód. 55500). Placa de proibido parar e estacionar: XIX (cód. 55680). Sem o condutor, remova o veículo. A base estadual é a Lei RS 9.204/1991. Em Cidreira, a Lei 628/1997 libera dois trechos da orla.'],
   ['Duna com dano', 'Veículo em duna com dano à vegetação fixadora: crime do art. 50, com BOCOP ou BOTC. O crime vale com ou sem placa no local. Avalie a apreensão do veículo. Para recolher, chame o Detran/RS (0800 906 6006). Sem recolhimento, nomeie fiel depositário com termo. Lavre também o AIT pela conduta: art. 187, I ou art. 181. Registre fotos, vídeo e GPS do dano.'],
   ['Manobra na areia', 'Arrancada, derrapagem, frenagem com deslizamento ou cavalo de pau com risco: crime do art. 308 do CTB. Dê voz de prisão e conduza à DP. Lavre o AIT do art. 175: cód. 52741 para arrancada, cód. 52742 para derrapagem ou frenagem. Recolha a CNH e remova o veículo. Lavre também o AIT do local (art. 187, I). Sem manobra, mas com velocidade de risco: crime do art. 311, com BOTC.'],
   ['Sem placa', 'No Talonário, use "Novo Auto Sem Placa". Lance chassi, cor, marca e modelo.'],

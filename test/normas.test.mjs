@@ -196,7 +196,7 @@ test('GPS no corredor eólico dos Lençóis Cidreirenses', () => {
   assert.equal(areasDoPonto(null).length, 0);
 });
 
-test('D28: transitar na faixa de areia, com ou sem placa no local, é 187, I (Nota de Serviço 001/2026)', () => {
+test('D28: transitar na faixa de areia com placa de proibição, 187, I; sem placa no local, 193', () => {
   const praia = { via: true, feicoes: ['Faixa de praia'], placaProibicao: true };
   const com = de(ab({ lugar: praia }), 'D28', { convenio: true })[0];
   assert.equal(com.nivel, 'vermelho');
@@ -205,10 +205,8 @@ test('D28: transitar na faixa de areia, com ou sem placa no local, é 187, I (No
   assert.equal(com.crime, '', 'não é crime');
   const sem = de(ab({ lugar: { ...praia, placaProibicao: false } }), 'D28', { convenio: true })[0];
   assert.equal(sem.nivel, 'vermelho');
-  assert.match(sem.enquadramento, /187, I .*57461/);
-  assert.doesNotMatch(sem.enquadramento, /193/);
-  assert.match(sem.dica, /9\.204/);
-  assert.match(de(ab({ lugar: { feicoes: ['Faixa de praia'] } }), 'D28')[0].enquadramento, /187, I/, 'faixa de areia vale mesmo sem marcar via');
+  assert.match(sem.enquadramento, /193 .*58195/);
+  assert.match(de(ab({ lugar: { feicoes: ['Faixa de praia'] } }), 'D28')[0].enquadramento, /193/, 'faixa de areia vale mesmo sem marcar via');
   assert.ok(!tem(ab({ lugar: { via: true, feicoes: ['Restinga'] } }), 'D28', { convenio: true }));
 });
 
