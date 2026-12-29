@@ -28,9 +28,11 @@ test('cada infração tem código, título, amparo, natureza e descrição', () 
   }
 });
 
-test('códigos usados pela Orientação 002 e pelo painel estão na aba', () => {
+test('códigos usados pela Nota de Serviço 001/2026 e pelo painel estão na aba', () => {
   const cods = INFRACOES.map(i => i.cod);
-  for (const c of ['574-61', '581-95', '545-24', '554-11']) assert.ok(cods.includes(c), c);
+  for (const c of ['574-61', '554-11', '555-00', '556-80', '527-41', '527-42']) assert.ok(cods.includes(c), c);
+  // "placa" na Nota é a sinalização do local: a aba não pode ligar o 581-95 ao veículo sem placa de identificação.
+  assert.ok(!INFRACOES.some(i => /veículo sem placa na faixa|veículo com placa (estacionado|transitando)/i.test(i.quando)));
 });
 
 test('descrições seguem o ASD-STE100: frases com até 25 palavras', () => {

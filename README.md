@@ -32,7 +32,7 @@ Os textos de tela, do painel e do Guia seguem o ASD-STE100, adaptado ao portugu�
 
 ## Regras
 
-O procedimento na faixa de areia e nas dunas segue a Orientação 002/2ª Cia/1º BPAmb/2025 (29/12/2025): códigos do Talonário no enquadramento, AIT do art. 181, VIII na duna com dano, manobra como crime do art. 308 e AIT pelo art. 193 (o art. 175 só com imagens).
+O procedimento na faixa de areia e nas dunas segue a Nota de Serviço 001/2ª Cia/1º BPAmb/2026 (18/12/2026): transitar pelo art. 187, I (com AIT só do veículo quando não há abordagem); estacionar pelo art. 181, XVII, XVIII ou XIX conforme a placa do local, com remoção sem o condutor; duna com dano como crime do art. 50, com AIT pela conduta; manobra como crime do art. 308, com AIT do art. 175 (cód. 52741 ou 52742). "Placa" nessas regras é a sinalização vertical do local.
 
 Base legal e regras no documento do projeto ("Fiscal Dunas: base legal e regras do app"). Resumo:
 
@@ -48,7 +48,7 @@ Base legal e regras no documento do projeto ("Fiscal Dunas: base legal e regras 
 | D16 a D19 | Embriaguez, menor e art. 310, veículo sem placa, toca ou ninho (fato desde 16/12/2026: art. 29 com reclusão de 2 a 5 anos, Lei 15.587/2026, rito DP) |
 | D20 | Sem irregularidade: orientação |
 | D21 a D27 | Trilha reiterada (art. 48), Mata Atlântica (art. 38-A), extração de areia, fuga, evento, habilitação, condutas na via |
-| D28 | Faixa de areia, pela Orientação 002/2ª Cia/1º BPAmb/2025: transitar com placa, CTB art. 187, I; sem placa, art. 193; estacionar com placa, art. 181, XVII; trechos liberados em Cidreira |
+| D28 | Faixa de areia, pela Nota de Serviço 001/2ª Cia/1º BPAmb/2026: transitar, CTB art. 187, I; estacionar com placa no local, art. 181, XVII, XVIII ou XIX pelo tipo de placa; trechos liberados em Cidreira |
 | D29 | Trilha antiga ou área consolidada: não há fato consumado (STJ, Súmula 613); tese do art. 61-A do Código Florestal na defesa |
 | D30 | Ambiente protegido marcado (duna, banhado, restinga, capão, vegetação fixadora, faixa de lagoa) sem dano constatado: amarelo, para o agente conferir o local. Nunca fica "Sem irregularidade" |
 

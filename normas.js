@@ -25,7 +25,11 @@ const DEC = 'Dec. RS 55.374/2020';
 const FEICOES = ['Duna frontal', 'Campo de dunas móveis', 'Banhado', 'Capão de mata em margem de lagoa', 'Restinga', 'Faixa de praia'];
 // Lei 15.434/2020, art. 208: ambientes da Zona Costeira com uso restrito ao que garanta a conservação.
 const PROTEGIDAS = new Set(['Duna frontal', 'Campo de dunas móveis', 'Banhado', 'Capão de mata em margem de lagoa']);
-const ORIENTACAO = 'Orientação 002/2ª Cia/1º BPAmb/2025';
+const ORIENTACAO = 'Nota de Serviço 001/2ª Cia/1º BPAmb/2026';
+// Estacionar na faixa de areia: o inciso do art. 181 segue a placa do local (Nota de Serviço 001/2026, item 3, b).
+const PLACAS_181 = { 'Estacionamento regulamentado': ['XVII', '55411', 'grave'], 'Proibido estacionar': ['XVIII', '55500', 'média'], 'Proibido parar e estacionar': ['XIX', '55680', 'grave'] };
+const AIT_181 = tipo => PLACAS_181[tipo] ? `CTB, art. 181, ${PLACAS_181[tipo][0]} (cód. ${PLACAS_181[tipo][1]}, ${PLACAS_181[tipo][2]})`
+  : 'CTB, art. 181, XVII (cód. 55411), XVIII (cód. 55500) ou XIX (cód. 55680), conforme a placa';
 const semAcentoN = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 // Res. CONAMA 303/2002, art. 2º, VIII: a restinga inclui as dunas; até 300 m da preamar é APP (art. 3º, IX, a).
 const RESTINGA_300 = ['Restinga', 'Duna frontal', 'Campo de dunas móveis'];
@@ -107,7 +111,7 @@ function checar(ab, ctx = {}) {
   const dobro = emUc ? ' (em dobro: UC, art. 108)' : '';
 
   // D01 e D02: a matriz de trânsito administrativa só vale em via e com convênio.
-  // A Orientação 002/2025 também manda lavrar AIT na faixa de areia e na duna com dano: o convênio vale ali também.
+  // A Nota de Serviço 001/2026 também manda lavrar AIT na faixa de areia e na duna com dano: o convênio vale ali também.
   const fsD02 = ab.lugar?.feicoes || [];
   if ((c.via || fsD02.includes('Faixa de praia') || fsD02.includes('Duna frontal') || ab.lugar?.fixadora) && !ctx.convenio) aviso('D02', 'amarelo', 'Este município está sem convênio de trânsito. Não lavre AIT. Registre o fato e chame o órgão de trânsito.', 'CTB, art. 23, III');
   if (!c.via) aviso('D01', 'info', 'Fora de via, o CTB em regra não tem infração administrativa. Exceções da 2ª Cia: faixa de areia (D28) e duna com dano (D05).', 'CTB, arts. 1º e 2º');
@@ -124,7 +128,7 @@ function checar(ab, ctx = {}) {
   if (dunaFrontal || (comDano && ab.lugar?.fixadora))
     // O documento só afirma o dano depois que o agente marca a vegetação atingida.
     add('D05', 'vermelho', dunaFrontal ? `Veículo sobre duna frontal, na faixa da preamar${comDano ? `, danificando a vegetação fixadora${area}` : ''}.` : `Vegetação fixadora de dunas danificada${area}.`,
-      'Lei 12.651/2012, art. 4º, VI', `Infração: ${DEC}, art. 56 (250 a 2.500 UPF por ha ou fração)${dobro}. AIT: CTB, art. 181, VIII (cód. 54524, grave; remoção se o condutor não estiver), conforme a ${ORIENTACAO}`, 'L9605-50',
+      'Lei 12.651/2012, art. 4º, VI', `Infração: ${DEC}, art. 56 (250 a 2.500 UPF por ha ou fração)${dobro}. AIT pela conduta: transitar, CTB, art. 187, I (cód. 57461); estacionar, ${AIT_181(ab.lugar?.tipoPlaca)}. ${ORIENTACAO}`, 'L9605-50',
       (dunaFrontal ? 'O painel presume o dano. Marque a vegetação atingida. Descreva no histórico a vegetação esmagada. Fotografe o rastro.' : 'Descreva a vegetação. Fotografe o dano. Peça perícia.')
       + ' Para recolher, chame o Detran/RS (0800 906 6006). Sem recolhimento, o condutor fica como fiel depositário.');
   else if (comDano && ehApp)
@@ -224,8 +228,8 @@ function checar(ab, ctx = {}) {
   if (c.via) {
     if (k.semCapacete) add('D27', 'vermelho', 'Sem capacete.', 'CTB, art. 244, I', 'Infração: gravíssima, suspensão; retenção');
     if (k.manobra) add('D27', 'vermelho', 'Manobra perigosa (zerinho, cavalo de pau, arrancada), com risco à incolumidade pública ou privada.', 'CTB, art. 308',
-      `AIT: CTB, art. 193 (cód. 58195, gravíssima). Art. 175 só com imagens da manobra, com AIT no local. ${ORIENTACAO}`, 'CTB-308',
-      'Dê voz de prisão e conduza à DP. Qualifique as testemunhas do perigo. Apreenda a CNH e recolha o veículo.');
+      `AIT: CTB, art. 175 (cód. 52741 arrancada brusca; cód. 52742 derrapagem ou frenagem com deslizamento), gravíssima x10. Lavre também o AIT do local. ${ORIENTACAO}`, 'CTB-308',
+      'Dê voz de prisão e conduza à DP. Qualifique as testemunhas do perigo. Recolha a CNH e remova o veículo.');
     if (k.racha) add('D27', 'vermelho', 'Racha ou disputa na via.', 'CTB, art. 308', 'Infração: CTB, art. 173 ou 174', 'CTB-308');
   }
   if (k.velocidadePessoas) add('D27', 'vermelho', 'Velocidade incompatível onde há concentração de pessoas.', 'CTB, art. 311', '', 'CTB-311',
@@ -238,17 +242,17 @@ function checar(ab, ctx = {}) {
 
   // D28: praia balneária. Lei RS 9.204/1991, art. 1º: veículo proibido; o município demarca e sinaliza. A lei não tem sanção própria.
   if ((ab.lugar?.feicoes || []).includes('Faixa de praia')) {
-    // Procedimento da ${ORIENTACAO}, item 3, a e b.
+    // Procedimento da ${ORIENTACAO}, item 3, a e b. "Placa" aqui é a sinalização vertical do local, não a placa do veículo.
     const placa = ab.lugar.placaProibicao, parado = ab.condutas?.estacionado;
     if (parado && placa)
-      add('D28', 'vermelho', 'Veículo estacionado na faixa de areia, em trecho com placa de proibição.', 'Lei RS 9.204/1991, art. 1º',
-        `AIT: CTB, art. 181, XVII (cód. 55411, grave; remoção se o condutor não estiver). ${ORIENTACAO}`, '', 'Cite no AIT a placa da entrada de acesso à faixa de areia.');
+      add('D28', 'vermelho', 'Veículo estacionado na faixa de areia, em trecho com placa de sinalização.', 'Lei RS 9.204/1991, art. 1º',
+        `AIT: ${AIT_181(ab.lugar.tipoPlaca)}; remoção se o condutor não estiver. ${ORIENTACAO}`, '', 'Cite no AIT a placa da entrada de acesso à faixa de areia.');
     else if (parado)
-      aviso('D28', 'amarelo', 'Veículo estacionado na faixa de areia sem placa no local. O art. 181, XVII exige a placa. Oriente e registre.', `${ORIENTACAO}, item 3, b`);
+      aviso('D28', 'amarelo', 'Veículo estacionado na faixa de areia sem placa no local. O AIT do art. 181 exige a placa. Oriente e registre.', `${ORIENTACAO}, item 3, b`);
     else
       add('D28', 'vermelho', `Veículo transitando na faixa de areia${placa ? ', em trecho com placa de proibição' : ''}.`, 'Lei RS 9.204/1991, art. 1º',
-        placa ? `AIT: CTB, art. 187, I (cód. 57461, média). ${ORIENTACAO}` : `AIT: CTB, art. 193 (cód. 58195, gravíssima), sem placa no local. ${ORIENTACAO}`, '',
-        'Sem abordagem, lavre o AIT só com o veículo. Confira dano à vegetação fixadora (art. 50).');
+        `AIT: CTB, art. 187, I (cód. 57461, média). ${ORIENTACAO}`, '',
+        `Sem abordagem, lavre o AIT só com o veículo.${placa ? '' : ' Sem placa no local, cite a Lei RS 9.204/1991 no AIT.'} Confira dano à vegetação fixadora (art. 50).`);
     if (semAcentoN(ab.municipio) === 'cidreira')
       aviso('D28', 'info', 'Em Cidreira, a lei libera veículo na orla da Rua Maestro Medanha (Salinas) à divisa com Tramandaí e da Av. G ao terminal turístico. Confira o trecho.', 'Lei Cidreira 628/1997, art. 4º (Lei 3.203/2024)');
   }
@@ -290,7 +294,7 @@ const CNH = 'Retenção do veículo até apresentar condutor habilitado';
 const SUSP_ALC = 'Recolhimento do documento de habilitação e retenção do veículo';
 const SUSP_REM = 'Recolhimento do documento de habilitação e remoção do veículo';
 const MOTO = 'Retenção do veículo até regularização e recolhimento do documento de habilitação';
-const OR2 = 'Orientação 002';
+const OR2 = 'Nota de Serviço 001/2026';
 // Procedimento criminal: pena máxima até 2 anos é TC (Lei 9.099/95, art. 61); acima, condução à DP.
 const procCriminal = k => k ? { crimeNome: CRIMES[k][0], crimeRito: CRIMES[k][1] <= 24 ? 'TC' : 'DP' } : { crimeNome: '', crimeRito: '' };
 const INFRACOES = [
@@ -315,19 +319,21 @@ const INFRACOES = [
   { cod: '526-63', crime: 'CTB-308', crimeSe: 'Com risco à incolumidade pública ou privada.', titulo: 'Participar como condutor exib/demonst perícia em manobra de veic s/ permissão', amparo: 'CTB, art. 174', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Municipal',
     quando: 'Exibição de manobras para público ou grupo, sem permissão da autoridade de trânsito.' },
   { cod: '527-41', crime: 'CTB-308', crimeSe: 'Com risco à incolumidade pública ou privada.', titulo: 'Utiliz veíc demonst/exibir manobra perigosa mediante arrancada brusca', amparo: 'CTB, art. 175', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual',
-    quando: `Arrancada brusca para exibir manobra. Pela ${OR2}, use o art. 175 só com imagens da manobra. Sem imagens, use o 581-95.` },
+    quando: `Arrancada brusca para exibir manobra na faixa de areia. Pela ${OR2}, lavre junto com o crime do art. 308 e com o 574-61.` },
   { cod: '527-42', crime: 'CTB-308', crimeSe: 'Com risco à incolumidade pública ou privada.', titulo: 'Utiliz veíc dem/exibir manob perig med derrap/frenag c/desliz/arrast pneus', amparo: 'CTB, art. 175', nat: 'Gravíssima', fator: 10, susp: true, infrator: 'Condutor', medida: SUSP_REM, orgao: 'Estadual',
-    quando: `Cavalo de pau, zerinho ou derrapagem na areia. Pela ${OR2}, use só com imagens da manobra. Com risco, há também o crime do art. 308.` },
+    quando: `Cavalo de pau, zerinho ou derrapagem na areia. Pela ${OR2}, lavre junto com o crime do art. 308 e com o 574-61.` },
   { cod: '574-61', crime: 'L9605-50', crimeSe: 'Só com dano à vegetação fixadora de duna.', titulo: 'Transitar em local/horário não permitido pela regul estabelecida p/ autoridade', amparo: 'CTB, art. 187, I', nat: 'Média', infrator: 'Condutor', medida: '', orgao: 'Municipal',
-    quando: `Veículo com placa transitando na faixa de areia onde o trânsito é proibido. É o código da ${OR2} para o veículo com placa.` },
+    quando: `Veículo transitando na faixa de areia, com ou sem placa de proibição no local. É o código da ${OR2}. Sem abordagem, lavre o AIT só com o veículo.` },
   { cod: '581-95', crime: 'L9605-50', crimeSe: 'Só com dano à vegetação fixadora de duna.', titulo: 'Transitar com o veículo em ilhas, refúgios', amparo: 'CTB, art. 193', nat: 'Gravíssima', fator: 3, infrator: 'Condutor', medida: '', orgao: 'Municipal',
-    quando: `Pela ${OR2}, use para o veículo sem placa na faixa de areia. Use também na manobra sem imagens.` },
-  { cod: '545-24', crime: 'L9605-50', crimeSe: 'Pela Orientação 002, este AIT acompanha o crime de dano à vegetação fixadora.', titulo: 'Estacionar nas ilhas ou refúgios', amparo: 'CTB, art. 181, VIII', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
-    quando: `Pela ${OR2}, use na duna com dano à vegetação fixadora, junto com o crime do art. 50 da Lei 9.605.` },
+    quando: `Veículo em ilha ou refúgio de trânsito. Na faixa de areia, a ${OR2} indica o 574-61.` },
+  { cod: '545-24', crime: 'L9605-50', crimeSe: 'Só com dano à vegetação fixadora de duna.', titulo: 'Estacionar nas ilhas ou refúgios', amparo: 'CTB, art. 181, VIII', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
+    quando: `Veículo estacionado em ilha ou refúgio. Na duna com dano, a ${OR2} indica o AIT pela conduta: 574-61 ou art. 181 pela placa.` },
   { cod: '554-11', titulo: 'Estacionar em desacordo com a regulamentação especificada pela sinalização', amparo: 'CTB, art. 181, XVII', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
-    quando: `Pela ${OR2}, use para o veículo com placa estacionado na faixa de areia. Cite no AIT a placa do acesso à praia.` },
+    quando: `Placa "Estacionamento Regulamentado" no local. Pela ${OR2}, use na faixa de areia e remova o veículo sem o condutor. Cite no AIT a placa do acesso à praia.` },
   { cod: '555-00', titulo: 'Estacionar em local/horário proibido especificamente pela sinalização', amparo: 'CTB, art. 181, XVIII', nat: 'Média', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
-    quando: 'Use quando a placa do local é "Proibido Estacionar". Com a placa "Estacionamento Regulamentado", o código é o 554-11.' },
+    quando: `Placa "Proibido Estacionar" no local. Pela ${OR2}, use na faixa de areia e remova o veículo sem o condutor.` },
+  { cod: '556-80', titulo: 'Estacionar local/horário de estacionamento e parada proibidos pela sinalização', amparo: 'CTB, art. 181, XIX', nat: 'Grave', infrator: 'Condutor', medida: 'Remoção do veículo', orgao: 'Municipal',
+    quando: `Placa "Proibido Parar e Estacionar" no local. Pela ${OR2}, use na faixa de areia e remova o veículo sem o condutor.` },
   { cod: '639-44', crime: 'CTB-311', crimeSe: 'Só com perigo de dano.', titulo: 'Deixar de reduzir veloc onde haja intensa movimentação de pedestres', amparo: 'CTB, art. 220, XIV', nat: 'Gravíssima', infrator: 'Condutor', medida: '', orgao: 'Municipal',
     quando: 'Veículo em velocidade alta perto de banhistas. Com perigo de dano, há também o crime do art. 311.' },
   { cod: '653-00', titulo: 'Usar no veículo equip c/ som em volume/freqüência não autorizados pelo Contran', amparo: 'CTB, art. 228', nat: 'Grave', infrator: 'Condutor', medida: 'Retenção do veículo para regularização', orgao: 'Municipal',
@@ -337,7 +343,7 @@ const INFRACOES = [
   { cod: '694-71', titulo: 'Conduzir pessoas nas partes externas do veículo', amparo: 'CTB, art. 235', nat: 'Grave', infrator: 'Condutor', medida: 'Retenção do veículo para transbordo', orgao: 'Municipal',
     quando: 'Pessoas no teto, no estribo ou penduradas fora do veículo. Pessoas na caçamba: use o 656-40.' },
   { cod: '658-00', titulo: 'Conduzir o veículo sem qualquer uma das placas de identificação', amparo: 'CTB, art. 230, IV', nat: 'Gravíssima', infrator: 'Proprietário', medida: 'Remoção do veículo', orgao: 'Estadual',
-    quando: `Veículo sem placa na rua ou no acesso à praia. Na faixa de areia, a ${OR2} indica o 581-95. No Talonário, use "Novo Auto Sem Placa".` },
+    quando: `Veículo sem placa de identificação. Confira o registro e o licenciamento (659-91 e 659-92). No Talonário, use "Novo Auto Sem Placa".` },
   { cod: '659-91', titulo: 'Conduzir o veículo que não esteja registrado', amparo: 'CTB, art. 230, V', nat: 'Gravíssima', infrator: 'Proprietário', medida: 'Remoção do veículo', orgao: 'Estadual',
     quando: 'Veículo que nunca teve registro no Detran. Lance chassi, cor, marca e modelo.' },
   { cod: '659-92', titulo: 'Conduzir o veículo registrado que não esteja devidamente licenciado', amparo: 'CTB, art. 230, V', nat: 'Gravíssima', infrator: 'Proprietário', medida: 'Remoção do veículo', orgao: 'Estadual',
@@ -363,9 +369,9 @@ const INFRACOES_NOTAS = [
 const GUIA = [
   ['Primeiro o local', 'Classifique o local primeiro. Praia aberta ao público, rua e estrada são via, e nelas o CTB vale. Duna fechada, Tuia e área privada ficam fora de via. Fora de via, use a matriz ambiental e os crimes de trânsito que não exigem via (CTB, arts. 306, 310 e 311).'],
   ['APP', 'A vegetação fixadora de duna é APP em qualquer distância (Lei 12.651, art. 4º, VI). A restinga até 300 m da preamar também é APP, incluídas as dunas (Res. CONAMA 303, art. 3º, IX, a). Esta regra vem de um precedente da 2ª Turma do STJ (REsp 1.827.303/SC), não vinculante. A faixa de lagoa natural é APP. Na zona rural, a faixa é de 100 m, ou 50 m em lagoa de até 20 ha. Na zona urbana, é de 30 m. O banhado também é protegido (Lei 15.434, art. 144). A Res. 303 (art. 3º, XI) faz da duna APP em qualquer lugar. O STJ ainda não decidiu sobre este inciso. A Res. 302 vale só para reservatório artificial, como açude ou barragem.'],
-  ['Faixa de areia', 'Siga a Orientação 002/2ª Cia/1º BPAmb/2025. Transitar com placa: CTB, art. 187, I (cód. 57461). Transitar sem placa: art. 193 (cód. 58195). Estacionar com placa: art. 181, XVII (cód. 55411), com remoção se o condutor não estiver. Cite a placa no AIT. A base estadual é a Lei RS 9.204/1991. Em Cidreira, a Lei 628/1997 libera dois trechos da orla.'],
-  ['Duna com dano', 'Veículo em duna com dano à vegetação fixadora: crime do art. 50 e AIT do art. 181, VIII (cód. 54524). Faça BOCOP ou BOTC. Para recolher, chame o Detran/RS (0800 906 6006). Sem recolhimento, o condutor fica como fiel depositário.'],
-  ['Manobra na areia', 'Arrancada, frenagem brusca ou cavalo de pau com risco: crime do art. 308 do CTB. Dê voz de prisão e conduza à DP. Apreenda a CNH e recolha o veículo. Lavre o AIT pelo art. 193. Use o art. 175 só com imagens da manobra. Sem manobra, mas com velocidade de risco: crime do art. 311, com BOTC.'],
+  ['Faixa de areia', 'Siga a Nota de Serviço 001/2ª Cia/1º BPAmb/2026. A praia aberta à circulação é via (CTB, art. 2º, parágrafo único). Transitar: CTB, art. 187, I (cód. 57461). Sem abordagem, lavre o AIT só com o veículo. Estacionar: art. 181, pela placa do local. Placa de estacionamento regulamentado: XVII (cód. 55411). Placa de proibido estacionar: XVIII (cód. 55500). Placa de proibido parar e estacionar: XIX (cód. 55680). Sem o condutor, remova o veículo. A base estadual é a Lei RS 9.204/1991. Em Cidreira, a Lei 628/1997 libera dois trechos da orla.'],
+  ['Duna com dano', 'Veículo em duna com dano à vegetação fixadora: crime do art. 50, com BOCOP ou BOTC. O crime vale com ou sem placa no local. Avalie a apreensão do veículo. Para recolher, chame o Detran/RS (0800 906 6006). Sem recolhimento, nomeie fiel depositário com termo. Lavre também o AIT pela conduta: art. 187, I ou art. 181. Registre fotos, vídeo e GPS do dano.'],
+  ['Manobra na areia', 'Arrancada, derrapagem, frenagem com deslizamento ou cavalo de pau com risco: crime do art. 308 do CTB. Dê voz de prisão e conduza à DP. Lavre o AIT do art. 175: cód. 52741 para arrancada, cód. 52742 para derrapagem ou frenagem. Recolha a CNH e remova o veículo. Lavre também o AIT do local (art. 187, I). Sem manobra, mas com velocidade de risco: crime do art. 311, com BOTC.'],
   ['Sem placa', 'No Talonário, use "Novo Auto Sem Placa". Lance chassi, cor, marca e modelo.'],
   ['Medir a preamar', 'A APP dos 300 m depende da distância. Registre como mediu: GPS com camada, trena ou imagem. Fotografe a linha de preamar que usou como referência. Uma estimativa não sustenta a APP.'],
   ['Caso típico', 'O veículo esmaga a vegetação fixadora. O crime é o art. 50 da Lei 9.605, com rito de TC. No Auto de Constatação, use o Dec. 55.374, art. 56. Para a prova, registre fotos, área em m², GPS e a descrição da vegetação.'],

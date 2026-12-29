@@ -397,6 +397,7 @@ function telaAbordagem(rota) {
     <details class="card card-dobra" open><summary><h2>1. Local</h2></summary>
       ${chk('lugar.via', '<b>Via:</b> praia, rua, estrada ou caminho aberto ao público')}
       ${chk('lugar.placaProibicao', 'Há placa de proibição de veículos no local')}
+      <div data-se="lugar.placaProibicao">${sel('lugar.tipoPlaca', 'Tipo de placa para estacionar (CTB, art. 181)', ['', 'Estacionamento regulamentado', 'Proibido estacionar', 'Proibido parar e estacionar'])}</div>
       <label>Ambiente</label><div class="chips">${FEICOES.map(f => `<label class="chk chip-chk"><input type="checkbox" data-arr="lugar.feicoes" value="${esc(f)}"> ${esc(f)}</label>`).join('')}</div>
       ${chk('lugar.fixadora', 'A vegetação atingida <b>fixa duna</b>')}
       <p id="fix-aviso" class="msg erro peq" hidden></p>

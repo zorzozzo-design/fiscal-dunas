@@ -196,7 +196,7 @@ test('GPS no corredor eólico dos Lençóis Cidreirenses', () => {
   assert.equal(areasDoPonto(null).length, 0);
 });
 
-test('D28: faixa de areia pela Orientação 002/2025 (2ª Cia): com placa 187, I; sem placa 193', () => {
+test('D28: transitar na faixa de areia, com ou sem placa no local, é 187, I (Nota de Serviço 001/2026)', () => {
   const praia = { via: true, feicoes: ['Faixa de praia'], placaProibicao: true };
   const com = de(ab({ lugar: praia }), 'D28', { convenio: true })[0];
   assert.equal(com.nivel, 'vermelho');
@@ -205,31 +205,40 @@ test('D28: faixa de areia pela Orientação 002/2025 (2ª Cia): com placa 187, I
   assert.equal(com.crime, '', 'não é crime');
   const sem = de(ab({ lugar: { ...praia, placaProibicao: false } }), 'D28', { convenio: true })[0];
   assert.equal(sem.nivel, 'vermelho');
-  assert.match(sem.enquadramento, /193 .*58195/);
-  assert.match(de(ab({ lugar: { feicoes: ['Faixa de praia'] } }), 'D28')[0].enquadramento, /193/, 'faixa de areia vale mesmo sem marcar via');
+  assert.match(sem.enquadramento, /187, I .*57461/);
+  assert.doesNotMatch(sem.enquadramento, /193/);
+  assert.match(sem.dica, /9\.204/);
+  assert.match(de(ab({ lugar: { feicoes: ['Faixa de praia'] } }), 'D28')[0].enquadramento, /187, I/, 'faixa de areia vale mesmo sem marcar via');
   assert.ok(!tem(ab({ lugar: { via: true, feicoes: ['Restinga'] } }), 'D28', { convenio: true }));
 });
 
-test('D28: estacionado na faixa de areia com placa, 181, XVII; sem placa, só aviso', () => {
+test('D28: estacionado na faixa de areia, inciso do 181 pela placa (XVII, XVIII ou XIX); sem placa, só aviso', () => {
   const l = { via: true, feicoes: ['Faixa de praia'], placaProibicao: true };
   const m = de(ab({ lugar: l, condutas: { estacionado: true } }), 'D28', { convenio: true })[0];
-  assert.match(m.enquadramento, /181, XVII .*55411/);
+  assert.match(m.enquadramento, /XVII .*55411.*XVIII .*55500.*XIX .*55680/, 'sem o tipo de placa, mostra os três');
+  assert.match(m.enquadramento, /remoção/);
+  const tipo = t => de(ab({ lugar: { ...l, tipoPlaca: t }, condutas: { estacionado: true } }), 'D28', { convenio: true })[0].enquadramento;
+  assert.match(tipo('Estacionamento regulamentado'), /181, XVII \(cód\. 55411, grave\)/);
+  assert.match(tipo('Proibido estacionar'), /181, XVIII \(cód\. 55500, média\)/);
+  assert.match(tipo('Proibido parar e estacionar'), /181, XIX \(cód\. 55680, grave\)/);
   assert.match(m.dica, /placa/);
   const sem = de(ab({ lugar: { ...l, placaProibicao: false }, condutas: { estacionado: true } }), 'D28', { convenio: true });
   assert.ok(sem.every(x => x.interno), 'sem placa não há AIT de estacionamento');
 });
 
-test('D05: dano em duna também gera AIT do 181, VIII (Orientação 002/2025)', () => {
+test('D05: dano em duna gera AIT pela conduta, 187, I ou 181 (Nota de Serviço 001/2026)', () => {
   const m = de(ab({ lugar: { fixadora: true }, dano: { vegetacao: 'Herbácea' } }), 'D05')[0];
-  assert.match(m.enquadramento, /181, VIII .*54524/);
+  assert.match(m.enquadramento, /187, I .*57461/);
+  assert.match(m.enquadramento, /181/);
+  assert.doesNotMatch(m.enquadramento, /54524/);
   assert.match(m.dica, /0800 906 6006/);
 });
 
-test('D27: manobra é crime do art. 308; AIT pelo 193; 175 só com imagens', () => {
+test('D27: manobra é crime do art. 308; AIT do 175, cód. 52741 ou 52742 (Nota de Serviço 001/2026)', () => {
   const m = de(ab({ lugar: { via: true }, condutas: { manobra: true } }), 'D27', { convenio: true })[0];
   assert.equal(m.crime, 'CTB-308');
-  assert.match(m.enquadramento, /193/);
-  assert.match(m.enquadramento, /175 só com imagens/);
+  assert.match(m.enquadramento, /175 .*52741.*52742/);
+  assert.doesNotMatch(m.enquadramento, /193/);
   assert.match(m.dica, /CNH/);
 });
 
@@ -242,7 +251,7 @@ test('D28: Cidreira libera dois trechos da orla (Lei 628/1997, art. 4º)', () =>
   assert.ok(m.some(x => x.interno && /Maestro Medanha/.test(x.texto)));
 });
 
-test('D02: sem convênio também na faixa de areia e na duna (AIT da Orientação 002/2025)', () => {
+test('D02: sem convênio também na faixa de areia e na duna (AIT da Nota de Serviço 001/2026)', () => {
   assert.ok(tem(ab({ lugar: { feicoes: ['Faixa de praia'] } }), 'D02'));
   assert.ok(!tem(ab({ lugar: { feicoes: ['Faixa de praia'] } }), 'D02', { convenio: true }));
 });
