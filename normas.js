@@ -383,5 +383,24 @@ const GUIA = [
   ['Sem irregularidade', 'Registre a orientação (Lei 15.434, art. 13). Na próxima abordagem, a orientação registrada prova o uso reiterado.'],
 ];
 
-globalThis.Normas = { CRIMES, FEICOES, METODOS_PREAMAR, TIPOS_SEM_PLACA, CORREDOR_LENCOIS, noPoligono, areasDoPonto, faixaLagoa, classificar, feriado, agravantes, idade, checar, rito, crimesDe, basesApreensao, GUIA, INFRACOES, INFRACOES_NOTAS, MULTA_BASE, valorMulta };
+// Treino de enquadramento do Guia. Base: documento "Base legal do Fiscal Dunas". ops: [texto, certa].
+const QUIZ = [
+  { p: 'O jipe passa sobre a vegetação fixadora da duna e esmaga as plantas. Qual é o enquadramento?',
+    ops: [['Crime do art. 50 da Lei 9.605 e apreensão do veículo', true], ['Só o AIT do art. 193 do CTB', false], ['Sem irregularidade: oriente o condutor', false]],
+    exp: 'A vegetação fixadora de dunas é APP (Lei 12.651, art. 4º, VI). Danificar esta vegetação é crime do art. 50 da Lei 9.605, com rito de TC. Apreenda o veículo como instrumento da infração (Lei 9.605, arts. 25 e 72, IV; STJ, Tema 1036). Informe o tipo e a extensão da vegetação atingida. Descreva e fotografe o dano. Lavre também o AIT pela conduta (Nota de Serviço 001/2026).' },
+  { p: 'O veículo anda sobre um campo de dunas móveis sem vegetação. Você não vê dano. O que você faz?',
+    ops: [['Lavre TC pelo art. 50 da Lei 9.605', false], ['Oriente, retire o veículo e registre fotos e GPS, sem afirmar dano', true], ['Apreenda o veículo como instrumento de crime', false]],
+    exp: 'O art. 50 exige vegetação fixadora atingida. Sem vegetação, não há tipo penal seguro. O uso de veículo em duna móvel exige licença e autorização da SPU (Dec. 5.300, art. 18). Oriente o condutor e registre a orientação (Lei 15.434, art. 13). O painel mostra alerta amarelo (D30): confira sulcos, rastros e fauna. Na duna frontal, o painel presume o dano (D05).' },
+  { p: 'O local tem trilhas repetidas. O solo fica nu e a vegetação não volta. Qual é o crime?',
+    ops: [['Art. 40 da Lei 9.605', false], ['Art. 48 da Lei 9.605', true], ['Art. 175 do CTB', false]],
+    exp: 'Impedir a regeneração natural da vegetação é crime do art. 48 da Lei 9.605, com rito de TC. O STJ trata este crime como permanente. Fotografe o ponto em datas diferentes e registre as datas. Informe a área atingida. Comunique a FEPAM e a prefeitura.' },
+  { p: 'O veículo danifica a vegetação dentro de uma Unidade de Conservação. O que muda no enquadramento?',
+    ops: [['Nada: use só o art. 50', false], ['A multa fica pela metade', false], ['Inclua o art. 40 da Lei 9.605 e dobre a multa', true]],
+    exp: 'Causar dano direto ou indireto a UC é crime do art. 40 da Lei 9.605, com reclusão de 1 a 5 anos. Acima de 2 anos, conduza à DP. Em UC, a multa dobra (Dec. 6.514, art. 93; Dec. RS 55.374, art. 108). Sem dano, não use o art. 40. Fica a infração do Dec. RS 55.374, art. 106. Em UC federal, comunique o ICMBio.' },
+  { p: 'O condutor sem CNH dirige um quadriciclo na faixa de praia aberta à circulação. Qual é a infração?',
+    ops: [['Nenhuma: praia não é via', false], ['CTB, art. 162, I, com retenção do veículo', true], ['CTB, art. 162, I, com apreensão do veículo', false]],
+    exp: 'A praia aberta à circulação é via (CTB, art. 2º, parágrafo único). Dirigir sem CNH é infração gravíssima do art. 162, I, com multa três vezes. Retenha o veículo até chegar um condutor habilitado. Sem condutor habilitado, remova o veículo (art. 270, § 4º). A penalidade de apreensão do CTB foi revogada (Lei 13.281/2016). Com perigo de dano, há também o crime do art. 309.' },
+];
+
+globalThis.Normas = { CRIMES, FEICOES, METODOS_PREAMAR, TIPOS_SEM_PLACA, CORREDOR_LENCOIS, noPoligono, areasDoPonto, faixaLagoa, classificar, feriado, agravantes, idade, checar, rito, crimesDe, basesApreensao, GUIA, QUIZ, INFRACOES, INFRACOES_NOTAS, MULTA_BASE, valorMulta };
 })();
