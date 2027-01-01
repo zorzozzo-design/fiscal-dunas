@@ -1,4 +1,4 @@
-const { FEICOES, areasDoPonto, checar, rito, crimesDe, agravantes, basesApreensao, CRIMES, GUIA, METODOS_PREAMAR, INFRACOES, INFRACOES_NOTAS } = window.Normas;
+const { FEICOES, areasDoPonto, checar, rito, crimesDe, agravantes, basesApreensao, CRIMES, GUIA, QUIZ, METODOS_PREAMAR, INFRACOES, INFRACOES_NOTAS } = window.Normas;
 const { NOTIF_ABERTURA, DESTINOS, descVeiculo, motivoSugerido, notificacao, termoApreensao, autoConstatacao, historicoBO, pendenciasDe, lembreteBackup, relatorioFotografico, fotoInfo,
   notificacaoTermica, termoTermico, autoTermico, numerar, resumoPeriodo, csvAbordagens } = window.Docs;
 const { lerExif } = window.Fotos;
@@ -658,7 +658,28 @@ function telaGuia() {
     ${dobra('Crimes e pena máxima', `<div class="tabela"><table><thead><tr><th>Crime</th><th>Pena máxima</th><th>Rito isolado</th></tr></thead>
       <tbody>${Object.values(CRIMES).map(([n, m]) => `<tr><td>${esc(n)}</td><td>${m / 12 >= 1 ? `${m / 12} ano(s)` : `${m} meses`}</td><td>${m <= 24 ? 'TC' : 'DP'}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted peq">Com mais de um crime, o app soma as penas máximas. Até 2 anos, o rito é TC (Lei 9.099/95, art. 61).</p>`)}
-    ${dobra('UPF-RS', '<p>As multas do Dec. RS 55.374/2020 são em UPF. Em 2026, 1 UPF = R$ 28,3264 (250 UPF = R$ 7.081,60). O valor final é da autoridade julgadora.</p>')}`;
+    ${dobra('UPF-RS', '<p>As multas do Dec. RS 55.374/2020 são em UPF. Em 2026, 1 UPF = R$ 28,3264 (250 UPF = R$ 7.081,60). O valor final é da autoridade julgadora.</p>')}
+    ${dobra('Treino de enquadramento', '<p class="muted peq">Escolha uma resposta em cada caso. O app mostra a base legal.</p><div id="quiz"></div>')}`;
+  quiz();
+}
+// Treino: uma tentativa por pergunta; "Refazer" limpa as respostas.
+function quiz() {
+  const el = $('#quiz'), resp = [];
+  const desenhar = () => {
+    const acertos = resp.filter((r, i) => r != null && QUIZ[i].ops[r][1]).length;
+    el.innerHTML = QUIZ.map((q, i) => `<div class="item"><b>${i + 1}. ${esc(q.p)}</b>
+      ${q.ops.map(([t, ok], j) => `<button type="button" class="sec quiz-op${resp[i] == null ? '' : ok ? ' certa' : j === resp[i] ? ' errada' : ''}"
+        data-q="${i}" data-o="${j}"${resp[i] == null ? '' : ' disabled'}>${esc(t)}</button>`).join('')}
+      ${resp[i] == null ? '' : `<p class="peq"><b class="${q.ops[resp[i]][1] ? 'ok-txt' : 'erro-txt'}">${q.ops[resp[i]][1] ? 'Certo.' : 'Errado.'}</b> ${esc(q.exp)}</p>`}</div>`).join('')
+      + (resp.filter(r => r != null).length === QUIZ.length ? `<p><b>Acertos: ${acertos} de ${QUIZ.length}.</b> <button type="button" class="sec" id="b-refazer">Refazer</button></p>` : '');
+  };
+  el.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'b-refazer') resp.length = 0; else resp[+b.dataset.q] = +b.dataset.o;
+    desenhar();
+  };
+  desenhar();
 }
 
 // ---------- infrações de trânsito da orla (offline) ----------

@@ -378,3 +378,5 @@ nav > button { flex: none; }
 .nav-abas { display: flex; gap: inherit; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
 .nav-abas::-webkit-scrollbar { display: none; }
 .nav-abas a { flex: none; scroll-snap-align: start; }
+.quiz-op { display: block; width: 100%; text-align: left; margin-top: 6px; }
+.quiz-op.certa { border-color: var(--ok); color: var(--ok); } .quiz-op.errada { border-color: var(--alerta); color: var(--alerta); }
